@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Reporte Campo" />
@@ -85,7 +86,6 @@
         ctx.lineWidth = 8;
         ctx.lineCap = 'square';
 
-        // Habitación superior izquierda
         ctx.beginPath();
         ctx.moveTo(114, 240);
         ctx.lineTo(226, 240);
@@ -121,7 +121,7 @@
         ctx.lineWidth = 4;
         ctx.strokeRect(272, 344, 100, 50);
 
-        // Líneas de acotación (cotas con marcas en extremos)
+        // Líneas de acotación decorativas
         ctx.strokeStyle = '#0284c7';
         ctx.lineWidth = 3.5;
         ctx.beginPath();
@@ -133,7 +133,7 @@
         ctx.lineTo(236, 156);
         ctx.stroke();
 
-        // Lápiz técnico amarillo/naranja en diagonal (arriba-derecha hacia abajo-izquierda)
+        // Lápiz técnico amarillo/naranja en diagonal
         ctx.save();
         ctx.translate(316, 268);
         ctx.rotate((38 * Math.PI) / 180);
@@ -143,17 +143,14 @@
         ctx.shadowOffsetX = -4;
         ctx.shadowOffsetY = 8;
 
-        // Borrador superior naranja/coral
         ctx.fillStyle = '#ea580c';
         ctx.beginPath();
         ctx.roundRect(-22, -148, 44, 34, [10, 10, 0, 0]);
         ctx.fill();
 
-        // Virola metálica
         ctx.fillStyle = '#e2e8f0';
         ctx.fillRect(-22, -116, 44, 18);
 
-        // Cuerpo principal amarillo/ámbar del lápiz
         const pencilGrad = ctx.createLinearGradient(-22, 0, 22, 0);
         pencilGrad.addColorStop(0, '#f59e0b');
         pencilGrad.addColorStop(0.5, '#fbbf24');
@@ -161,7 +158,6 @@
         ctx.fillStyle = pencilGrad;
         ctx.fillRect(-22, -98, 44, 186);
 
-        // Líneas de faceta hexagonal del lápiz
         ctx.strokeStyle = 'rgba(146, 64, 14, 0.35)';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
@@ -171,7 +167,6 @@
         ctx.lineTo(7, 88);
         ctx.stroke();
 
-        // Punta de madera cónica
         ctx.fillStyle = '#fed7aa';
         ctx.beginPath();
         ctx.moveTo(-22, 88);
@@ -180,7 +175,6 @@
         ctx.closePath();
         ctx.fill();
 
-        // Mina de grafito oscura
         ctx.fillStyle = '#0f172a';
         ctx.beginPath();
         ctx.moveTo(-8, 124);
@@ -215,11 +209,11 @@
         const manifest = {
           name: 'Reporte de Visita en Campo',
           short_name: 'Reporte Campo',
-          description: 'Registro fotográfico en campo con anotaciones sobre plano y envío de reportes.',
+          description: 'Levantamiento fotográfico en campo con anotaciones y generación de reportes Word.',
           start_url: './',
           scope: './',
           display: 'standalone',
-          orientation: 'portrait',
+          orientation: 'any',
           background_color: '#f1f5f9',
           theme_color: '#0f172a',
           icons: [
@@ -262,15 +256,18 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 112px;
+      padding-bottom: 108px;
       line-height: 1.4;
+      overflow-x: hidden;
     }
 
-    /* Cabecera fija de alto contraste */
+    /* ===================================================================== */
+    /* CABECERA                                                              */
+    /* ===================================================================== */
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
-      padding: 16px 16px 18px;
+      padding: 14px 16px 16px;
       border-bottom-left-radius: 22px;
       border-bottom-right-radius: 22px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
@@ -284,7 +281,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      max-width: 600px;
+      max-width: 1120px;
       margin: 0 auto;
     }
 
@@ -308,7 +305,7 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       letter-spacing: -0.01em;
     }
@@ -340,11 +337,6 @@
       align-items: center;
       gap: 5px;
       box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
-      flex-shrink: 0;
-    }
-
-    .btn-header-install:active {
-      transform: scale(0.96);
     }
 
     .btn-header-reset {
@@ -359,53 +351,82 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      flex-shrink: 0;
     }
 
-    .btn-header-reset:active {
-      transform: scale(0.96);
+    /* ===================================================================== */
+    /* PESTAÑAS DE NAVEGACIÓN (REPORTE ACTUAL / HISTORIAL)                   */
+    /* ===================================================================== */
+    .tabs-bar {
+      max-width: 1120px;
+      margin: 12px auto 0;
+      padding: 0 14px;
     }
 
-    /* Pasos visuales en modal de instalación manual */
-    .install-steps {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      margin: 12px 0 4px;
+    .tabs-pill {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #e2e8f0;
+      padding: 4px;
+      border-radius: 14px;
+      gap: 4px;
+      max-width: 440px;
     }
 
-    .install-step {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      background: #f8fafc;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 0.88rem;
-      color: #1e293b;
-    }
-
-    .install-step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #1d4ed8;
-      color: #ffffff;
-      font-size: 0.8rem;
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
       font-weight: 800;
+      font-size: 0.85rem;
+      padding: 10px 12px;
+      border-radius: 11px;
+      cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      flex-shrink: 0;
-      margin-top: 1px;
+      gap: 6px;
+      transition: all 0.15s;
     }
 
-    /* Contenedor principal */
+    .tab-btn.active {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    /* ===================================================================== */
+    /* LAYOUT PRINCIPAL RESPONSIVE (MÓVIL 1 COLUMNA / TABLET 2 COLUMNAS)     */
+    /* ===================================================================== */
     main {
-      max-width: 600px;
+      max-width: 1120px;
       margin: 0 auto;
       padding: 14px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 768px) {
+      .workspace-grid {
+        grid-template-columns: 380px 1fr;
+        gap: 18px;
+      }
+
+      .sidebar-panel {
+        position: sticky;
+        top: 86px;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 410px 1fr;
+        gap: 22px;
+      }
     }
 
     .card {
@@ -422,10 +443,11 @@
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .section-title {
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -444,6 +466,7 @@
       font-weight: 700;
       padding: 4px 10px;
       border-radius: 999px;
+      white-space: nowrap;
     }
 
     .field {
@@ -470,12 +493,13 @@
 
     input[type="text"],
     input[type="email"],
+    select,
     textarea {
       width: 100%;
-      padding: 13px 14px;
+      padding: 12px 13px;
       border: 2px solid var(--border);
       border-radius: 12px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 500;
       color: var(--text);
       background: #f8fafc;
@@ -484,6 +508,7 @@
     }
 
     input:focus,
+    select:focus,
     textarea:focus {
       outline: none;
       border-color: var(--accent);
@@ -504,7 +529,7 @@
       background: #ffffff;
       color: var(--text);
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
@@ -515,14 +540,14 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
     .btn-capture {
       border: none;
       border-radius: 16px;
       padding: 16px 12px;
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: #ffffff;
       cursor: pointer;
@@ -554,7 +579,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin: 6px 2px 10px;
+      margin: 2px 2px 12px;
     }
 
     .count-badge {
@@ -566,11 +591,25 @@
       border-radius: 999px;
     }
 
+    .timeline-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 960px) {
+      .timeline-list {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
     .empty-state {
+      grid-column: 1 / -1;
       background: #ffffff;
       border: 2px dashed #cbd5e1;
       border-radius: 18px;
-      padding: 32px 20px;
+      padding: 36px 20px;
       text-align: center;
       color: var(--muted);
     }
@@ -586,8 +625,10 @@
       border-radius: 16px;
       border: 1.5px solid #cbd5e1;
       padding: 14px;
-      margin-bottom: 12px;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
 
     .entry-top {
@@ -596,12 +637,14 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 10px;
+      flex-wrap: wrap;
     }
 
     .entry-meta {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
     .entry-num {
@@ -619,7 +662,7 @@
     }
 
     .entry-type {
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       font-weight: 800;
       text-transform: uppercase;
       padding: 3px 8px;
@@ -637,7 +680,7 @@
     }
 
     .entry-time {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #64748b;
     }
@@ -661,14 +704,39 @@
       gap: 4px;
     }
 
-    .btn-icon-sm:active {
-      transform: scale(0.95);
-    }
-
     .btn-icon-danger {
       border-color: #fecaca;
       background: #fef2f2;
       color: #b91c1c;
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .tag-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+
+    .tag-chip.system {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border-color: #c7d2fe;
+    }
+
+    .tag-chip.req {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
     }
 
     .entry-img-wrap {
@@ -677,23 +745,22 @@
       border: 1.5px solid #e2e8f0;
       background: #0f172a;
       margin-bottom: 10px;
-      position: relative;
     }
 
     .entry-img-wrap img {
       width: 100%;
-      max-height: 320px;
+      max-height: 290px;
       object-fit: contain;
       display: block;
       margin: 0 auto;
     }
 
     .entry-text {
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 500;
       color: #0f172a;
       background: #f8fafc;
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 11px;
       border-left: 4px solid var(--accent);
       white-space: pre-wrap;
@@ -706,7 +773,43 @@
       border-left-color: #cbd5e1;
     }
 
-    /* Barra inferior fija de cierre y envío */
+    /* ===================================================================== */
+    /* HISTORIAL DE VISITAS                                                  */
+    /* ===================================================================== */
+    .history-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .history-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+    }
+
+    .history-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .history-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 7px;
+    }
+
+    /* ===================================================================== */
+    /* BARRA INFERIOR FIJA DE GENERACIÓN WORD                                */
+    /* ===================================================================== */
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -720,40 +823,46 @@
     }
 
     .bottom-bar-inner {
-      max-width: 600px;
+      max-width: 1120px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: 1fr auto;
       gap: 10px;
     }
 
-    .btn-send {
-      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    @media (min-width: 768px) {
+      .bottom-bar-inner {
+        max-width: 740px;
+      }
+    }
+
+    .btn-send-word {
+      background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%);
       color: #ffffff;
       border: none;
       border-radius: 14px;
-      padding: 15px 16px;
-      font-size: 1rem;
+      padding: 14px 16px;
+      font-size: 0.98rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 9px;
-      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.3);
     }
 
-    .btn-send:active {
+    .btn-send-word:active {
       transform: scale(0.98);
     }
 
-    .btn-export {
+    .btn-archive {
       background: #f1f5f9;
       color: #0f172a;
       border: 2px solid #cbd5e1;
       border-radius: 14px;
       padding: 0 14px;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -763,13 +872,9 @@
       gap: 2px;
     }
 
-    .btn-export:active {
-      transform: scale(0.97);
-    }
-
-    /* ======================================================= */
-    /* EDITOR TÁCTIL DE PANTALLA COMPLETA SOBRE CANVAS         */
-    /* ======================================================= */
+    /* ===================================================================== */
+    /* EDITOR TÁCTIL DE PANTALLA COMPLETA (MÓVIL + SPLIT-VIEW TABLET)        */
+    /* ===================================================================== */
     .editor-overlay {
       position: fixed;
       inset: 0;
@@ -790,7 +895,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 12px;
+      padding: 10px 14px;
       background: #0f172a;
       border-bottom: 1px solid #1e293b;
       gap: 8px;
@@ -816,14 +921,24 @@
       gap: 5px;
     }
 
-    .ed-btn:active {
-      transform: scale(0.95);
-    }
-
     .ed-btn-cancel {
       background: #3f1d1d;
       border-color: #7f1d1d;
       color: #fecaca;
+    }
+
+    .editor-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    @media (min-width: 768px) {
+      .editor-workspace {
+        flex-direction: row;
+      }
     }
 
     .canvas-stage {
@@ -835,7 +950,8 @@
       overflow: hidden;
       background: #000000;
       touch-action: none;
-      padding: 6px;
+      padding: 8px;
+      min-height: 0;
     }
 
     #drawCanvas {
@@ -854,12 +970,25 @@
       flex-direction: column;
       gap: 9px;
       flex-shrink: 0;
+      overflow-y: auto;
+      max-height: 52dvh;
     }
 
-    /* Herramientas de dibujo */
+    @media (min-width: 768px) {
+      .editor-controls {
+        width: 350px;
+        max-height: none;
+        border-top: none;
+        border-left: 1px solid #1e293b;
+        padding: 14px;
+        justify-content: space-between;
+      }
+    }
+
+    /* Herramientas de dibujo limpio (4 herramientas) */
     .tools-row {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 6px;
     }
 
@@ -869,7 +998,7 @@
       color: #cbd5e1;
       border-radius: 11px;
       padding: 8px 4px;
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
@@ -884,7 +1013,6 @@
       color: #ffffff;
     }
 
-    /* Colores y grosor */
     .style-row {
       display: flex;
       align-items: center;
@@ -899,18 +1027,17 @@
     }
 
     .color-dot {
-      width: 32px;
-      height: 32px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       border: 3px solid transparent;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.1s;
     }
 
     .color-dot.active {
       border-color: #ffffff;
-      transform: scale(1.14);
+      transform: scale(1.12);
       box-shadow: 0 0 0 2px #0f172a, 0 0 0 4px #38bdf8;
     }
 
@@ -921,8 +1048,8 @@
     }
 
     .size-btn {
-      width: 34px;
-      height: 32px;
+      width: 32px;
+      height: 30px;
       border-radius: 9px;
       border: 1.5px solid #334155;
       background: #1e293b;
@@ -938,50 +1065,114 @@
       background: #0284c7;
     }
 
-    .caption-save-row {
+    /* Etiquetas rápidas en el editor */
+    .dark-select {
+      background: #1e293b !important;
+      border: 1.5px solid #334155 !important;
+      color: #ffffff !important;
+      padding: 9px 11px !important;
+      font-size: 0.86rem !important;
+      border-radius: 10px !important;
+    }
+
+    .req-chips {
       display: flex;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .req-chip-btn {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .req-chip-btn.selected {
+      background: #d97706;
+      border-color: #fbbf24;
+      color: #ffffff;
+    }
+
+    /* Campo de nota + micrófono en el editor */
+    .voice-input-group {
+      display: flex;
+      gap: 6px;
       align-items: stretch;
     }
 
-    .caption-save-row input {
+    .voice-input-group input {
       background: #1e293b;
       border: 1.5px solid #334155;
       color: #ffffff;
-      padding: 11px 12px;
-      font-size: 0.95rem;
-      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+      border-radius: 11px;
     }
 
-    .caption-save-row input::placeholder {
+    .voice-input-group input::placeholder {
       color: #94a3b8;
     }
 
-    .caption-save-row input:focus {
-      border-color: #38bdf8;
+    .btn-mic {
+      width: 44px;
+      border-radius: 11px;
+      border: 1.5px solid #334155;
       background: #1e293b;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-mic.light {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+      width: 46px;
+    }
+
+    .btn-mic.listening {
+      background: #dc2626 !important;
+      border-color: #fca5a5 !important;
+      color: #ffffff !important;
+      animation: pulseMic 1s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
     }
 
     .btn-save-photo {
+      width: 100%;
       background: #10b981;
       color: #064e3b;
       border: none;
       border-radius: 12px;
-      padding: 0 16px;
-      font-size: 0.92rem;
+      padding: 13px 16px;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
-      white-space: nowrap;
-      display: inline-flex;
+      display: flex;
       align-items: center;
+      justify-content: center;
       gap: 6px;
     }
 
-    /* Modales genéricos (Notas, Texto sobre foto, Confirmaciones) */
+    /* ===================================================================== */
+    /* MODALES AUXILIARES                                                    */
+    /* ===================================================================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.7);
+      background: rgba(15, 23, 42, 0.72);
       display: none;
       align-items: flex-end;
       justify-content: center;
@@ -989,7 +1180,7 @@
       padding: 12px;
     }
 
-    @media (min-width: 520px) {
+    @media (min-width: 560px) {
       .modal-backdrop {
         align-items: center;
       }
@@ -1003,16 +1194,12 @@
       background: #ffffff;
       color: var(--text);
       width: 100%;
-      max-width: 500px;
+      max-width: 540px;
       border-radius: 20px;
       padding: 18px;
       box-shadow: 0 20px 35px rgba(0, 0, 0, 0.35);
-      animation: slideUp 0.18s ease-out;
-    }
-
-    @keyframes slideUp {
-      from { transform: translateY(18px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+      max-height: 90dvh;
+      overflow-y: auto;
     }
 
     .modal-card h3 {
@@ -1024,14 +1211,14 @@
     .modal-actions {
       display: flex;
       gap: 8px;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .modal-actions button {
       flex: 1;
       padding: 13px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       cursor: pointer;
       border: none;
@@ -1052,7 +1239,39 @@
       color: #ffffff;
     }
 
-    /* Toast de notificaciones */
+    .install-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 12px 0 4px;
+    }
+
+    .install-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 0.88rem;
+      color: #1e293b;
+    }
+
+    .install-step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
     .toast {
       position: fixed;
       top: 84px;
@@ -1090,7 +1309,6 @@
     <div class="header-row">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">
-          <!-- Ícono SVG de plano arquitectónico con lápiz técnico -->
           <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/>
             <path d="M14 3v6h6"/>
@@ -1100,11 +1318,11 @@
         </div>
         <div>
           <h1>Reporte de Visita en Campo</h1>
-          <p>Inspección fotográfica y hallazgos</p>
+          <p>Inspección fotográfica y generación en Word</p>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn-header-install" id="btnInstallApp" title="Instalar aplicación en el teléfono">
+        <button type="button" class="btn-header-install" id="btnInstallApp" title="Instalar aplicación">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -1122,89 +1340,122 @@
     </div>
   </header>
 
-  <main>
-    <!-- 1. DATOS GENERALES DEL REPORTE -->
-    <section class="card">
-      <div class="section-header">
-        <h2 class="section-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-          </svg>
-          Datos del Reporte
-        </h2>
-        <span class="date-pill" id="reportDateDisplay">--/--/----</span>
+  <!-- NAVEGACIÓN DE PESTAÑAS -->
+  <div class="tabs-bar">
+    <div class="tabs-pill">
+      <button type="button" class="tab-btn active" id="tabBtnCurrent">
+        <span>Reporte Actual</span>
+      </button>
+      <button type="button" class="tab-btn" id="tabBtnHistory">
+        <span>Historial Guardado</span>
+        <span id="historyBadgeCount" style="background:#cbd5e1;color:#0f172a;padding:1px 7px;border-radius:999px;font-size:0.74rem;">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- VISTA 1: REPORTE ACTUAL -->
+  <main id="viewCurrent">
+    <div class="workspace-grid">
+      <!-- Columna izquierda (Sidebar fija en tablet): Datos + Botones de captura -->
+      <div class="sidebar-panel">
+        <section class="card">
+          <div class="section-header">
+            <h2 class="section-title">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.3">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+              </svg>
+              Datos del Reporte
+            </h2>
+            <span class="date-pill" id="reportDateDisplay">--/--/----</span>
+          </div>
+
+          <div class="field">
+            <label for="inputEmail">Correo Destino (se guarda automáticamente)</label>
+            <div class="input-row">
+              <input type="email" id="inputEmail" placeholder="ingenieria@empresa.com" autocomplete="email" />
+              <button type="button" class="btn-inline hidden" id="btnToggleEditEmail">Editar</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inputSiteTitle">Título / Cliente / Sitio de la visita</label>
+            <input type="text" id="inputSiteTitle" placeholder="Ej. Planta Alajuela - Levantamiento CCTV" />
+          </div>
+
+          <div class="field">
+            <label for="inputAuthor">Responsable del levantamiento</label>
+            <input type="text" id="inputAuthor" placeholder="Ej. Ing. Carlos Méndez" />
+          </div>
+        </section>
+
+        <section class="capture-grid">
+          <button type="button" class="btn-capture btn-photo" id="btnTriggerCamera">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+              <circle cx="12" cy="13" r="4"/>
+            </svg>
+            <span>Tomar / Subir Foto</span>
+          </button>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+
+          <button type="button" class="btn-capture btn-note" id="btnAddTextNote">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            <span>Agregar Nota de Texto</span>
+          </button>
+        </section>
       </div>
 
-      <div class="field">
-        <label for="inputEmail">Correo Destino (se guarda automáticamente)</label>
-        <div class="input-row">
-          <input type="email" id="inputEmail" placeholder="ingenieria@empresa.com" autocomplete="email" />
-          <button type="button" class="btn-inline hidden" id="btnToggleEditEmail">Editar</button>
+      <!-- Columna derecha: Secuencia cronológica de hallazgos -->
+      <div>
+        <div class="timeline-header">
+          <h2 class="section-title">Secuencia del Reporte</h2>
+          <span class="count-badge" id="itemsCounter">0 registros</span>
         </div>
+
+        <div class="timeline-list" id="timelineContainer"></div>
       </div>
-
-      <div class="field">
-        <label for="inputSiteTitle">Título / Cliente / Sitio de la visita</label>
-        <input type="text" id="inputSiteTitle" placeholder="Ej. Planta Alajuela - Levantamiento CCTV" />
-      </div>
-    </section>
-
-    <!-- 2. BOTONES DE CAPTURA SECUENCIAL -->
-    <section class="capture-grid">
-      <button type="button" class="btn-capture btn-photo" id="btnTriggerCamera">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-          <circle cx="12" cy="13" r="4"/>
-        </svg>
-        <span>Tomar / Subir Foto</span>
-      </button>
-      <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
-
-      <button type="button" class="btn-capture btn-note" id="btnAddTextNote">
-        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-        </svg>
-        <span>Agregar Nota de Texto</span>
-      </button>
-    </section>
-
-    <!-- 3. VISTA PREVIA CRONOLÓGICA EN CONSTRUCCIÓN -->
-    <section>
-      <div class="timeline-header">
-        <h2 class="section-title">Secuencia del Reporte</h2>
-        <span class="count-badge" id="itemsCounter">0 registros</span>
-      </div>
-
-      <div id="timelineContainer"></div>
-    </section>
+    </div>
   </main>
 
-  <!-- 4. BARRA INFERIOR DE ENVÍO Y EXPORTACIÓN -->
-  <div class="bottom-bar">
+  <!-- VISTA 2: HISTORIAL DE VISITAS GUARDADAS -->
+  <main id="viewHistory" class="hidden">
+    <div class="timeline-header">
+      <h2 class="section-title">Visitas Guardadas en el Dispositivo</h2>
+      <span class="count-badge" id="historyTotalLabel">0 visitas</span>
+    </div>
+    <div class="history-grid" id="historyContainer"></div>
+  </main>
+
+  <!-- BARRA INFERIOR FIJA DE GENERACIÓN WORD Y ARCHIVO -->
+  <div class="bottom-bar" id="bottomBarCurrent">
     <div class="bottom-bar-inner">
-      <button type="button" class="btn-send" id="btnSendReport">
+      <button type="button" class="btn-send-word" id="btnGenerateWord">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-          <line x1="22" y1="2" x2="11" y2="13"/>
-          <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+          <polyline points="14 2 14 8 20 8"/>
+          <line x1="16" y1="13" x2="8" y2="13"/>
+          <line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
-        <span>Enviar Reporte Completo</span>
+        <span>Generar y Enviar Word (.doc)</span>
       </button>
 
-      <button type="button" class="btn-export" id="btnExportHtml" title="Descargar reporte imprimible / PDF">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
+      <button type="button" class="btn-archive" id="btnArchiveCurrent" title="Guardar visita en historial e iniciar una nueva">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <polyline points="21 8 21 21 3 21 3 8"/>
+          <rect x="1" y="3" width="22" height="5"/>
+          <line x1="10" y1="12" x2="14" y2="12"/>
         </svg>
-        <span>HTML/PDF</span>
+        <span>Guardar</span>
       </button>
     </div>
   </div>
 
   <!-- ========================================================= -->
-  <!-- EDITOR TÁCTIL DE PANTALLA COMPLETA SOBRE CANVAS           -->
+  <!-- EDITOR TÁCTIL LIMPIO SOBRE CANVAS (MÓVIL + SPLIT TABLET)  -->
   <!-- ========================================================= -->
   <div class="editor-overlay" id="photoEditorModal">
     <div class="editor-topbar">
@@ -1221,63 +1472,94 @@
       </div>
     </div>
 
-    <div class="canvas-stage" id="canvasStage">
-      <canvas id="drawCanvas"></canvas>
-    </div>
-
-    <div class="editor-controls">
-      <!-- Selector de herramienta -->
-      <div class="tools-row" id="toolSelector">
-        <button type="button" class="tool-btn active" data-tool="pen">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-          <span>Lápiz</span>
-        </button>
-        <button type="button" class="tool-btn" data-tool="arrow">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
-          <span>Flecha</span>
-        </button>
-        <button type="button" class="tool-btn" data-tool="circle">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
-          <span>Círculo</span>
-        </button>
-        <button type="button" class="tool-btn" data-tool="rect">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
-          <span>Cuadro</span>
-        </button>
-        <button type="button" class="tool-btn" data-tool="text">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
-          <span>Texto</span>
-        </button>
+    <div class="editor-workspace">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="drawCanvas"></canvas>
       </div>
 
-      <!-- Colores vivos de alto contraste y grosor -->
-      <div class="style-row">
-        <div class="color-palette" id="colorPalette">
-          <button type="button" class="color-dot active" data-color="#ef4444" style="background:#ef4444;" aria-label="Rojo"></button>
-          <button type="button" class="color-dot" data-color="#facc15" style="background:#facc15;" aria-label="Amarillo"></button>
-          <button type="button" class="color-dot" data-color="#22c55e" style="background:#22c55e;" aria-label="Verde neón"></button>
-          <button type="button" class="color-dot" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Azul"></button>
-          <button type="button" class="color-dot" data-color="#ffffff" style="background:#ffffff;" aria-label="Blanco"></button>
+      <div class="editor-controls">
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <!-- 4 herramientas de dibujo limpio -->
+          <div class="tools-row" id="toolSelector">
+            <button type="button" class="tool-btn active" data-tool="pen">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+              <span>Lápiz</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="arrow">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="5" y1="19" x2="19" y2="5"/><polyline points="9 5 19 5 19 15"/></svg>
+              <span>Flecha</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="circle">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/></svg>
+              <span>Círculo</span>
+            </button>
+            <button type="button" class="tool-btn" data-tool="rect">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+              <span>Cuadro</span>
+            </button>
+          </div>
+
+          <!-- Paleta de colores y grosores -->
+          <div class="style-row">
+            <div class="color-palette" id="colorPalette">
+              <button type="button" class="color-dot active" data-color="#ef4444" style="background:#ef4444;" aria-label="Rojo"></button>
+              <button type="button" class="color-dot" data-color="#facc15" style="background:#facc15;" aria-label="Amarillo"></button>
+              <button type="button" class="color-dot" data-color="#22c55e" style="background:#22c55e;" aria-label="Verde neón"></button>
+              <button type="button" class="color-dot" data-color="#38bdf8" style="background:#38bdf8;" aria-label="Azul"></button>
+              <button type="button" class="color-dot" data-color="#ffffff" style="background:#ffffff;" aria-label="Blanco"></button>
+            </div>
+
+            <div class="stroke-sizes" id="strokeSelector">
+              <button type="button" class="size-btn" data-size="4" title="Trazo fino">
+                <span style="width:6px;height:6px;border-radius:50%;background:#fff;display:block;"></span>
+              </button>
+              <button type="button" class="size-btn active" data-size="8" title="Trazo medio">
+                <span style="width:11px;height:11px;border-radius:50%;background:#fff;display:block;"></span>
+              </button>
+              <button type="button" class="size-btn" data-size="14" title="Trazo grueso">
+                <span style="width:16px;height:16px;border-radius:50%;background:#fff;display:block;"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Especialidad rápida -->
+          <div>
+            <select id="photoSystemSelect" class="dark-select" aria-label="Especialidad">
+              <option value="">Especialidad (Opcional)...</option>
+              <option value="CCTV">CCTV / Videovigilancia</option>
+              <option value="Control de Acceso">Control de Acceso</option>
+              <option value="Detección de Incendio">Detección de Incendio</option>
+              <option value="Intrusión">Intrusión / Alarmas</option>
+              <option value="BMS / HVAC">BMS / Automatización</option>
+              <option value="Canalización / Red">Canalización / Red / Eléctrico</option>
+            </select>
+          </div>
+
+          <!-- Requerimientos rápidos -->
+          <div class="req-chips" id="photoReqChips">
+            <button type="button" class="req-chip-btn" data-req="Punto nuevo">Punto nuevo</button>
+            <button type="button" class="req-chip-btn" data-req="Reemplazo">Reemplazo</button>
+            <button type="button" class="req-chip-btn" data-req="Requiere ducto/tubería">Requiere ducto</button>
+            <button type="button" class="req-chip-btn" data-req="Requiere punto eléctrico">Punto eléctrico</button>
+            <button type="button" class="req-chip-btn" data-req="Altura > 3.5m">Altura &gt; 3.5m</button>
+          </div>
+
+          <!-- Nota descriptiva con dictado por voz -->
+          <div class="voice-input-group">
+            <input type="text" id="photoCaptionInput" placeholder="Nota o descripción del hallazgo..." />
+            <button type="button" class="btn-mic" id="btnMicPhoto" title="Dictar por voz">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+          </div>
         </div>
 
-        <div class="stroke-sizes" id="strokeSelector">
-          <button type="button" class="size-btn" data-size="4" title="Trazo fino">
-            <span style="width:6px;height:6px;border-radius:50%;background:#fff;display:block;"></span>
-          </button>
-          <button type="button" class="size-btn active" data-size="8" title="Trazo medio">
-            <span style="width:11px;height:11px;border-radius:50%;background:#fff;display:block;"></span>
-          </button>
-          <button type="button" class="size-btn" data-size="14" title="Trazo grueso">
-            <span style="width:16px;height:16px;border-radius:50%;background:#fff;display:block;"></span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Pie de foto y botón guardar -->
-      <div class="caption-save-row">
-        <input type="text" id="photoCaptionInput" placeholder="Nota o pie de foto (opcional)..." />
         <button type="button" class="btn-save-photo" id="btnEditorSave">
-          ✓ Guardar
+          ✓ Guardar Fotografía
         </button>
       </div>
     </div>
@@ -1286,11 +1568,50 @@
   <!-- ========================================================= -->
   <!-- MODALES AUXILIARES                                        -->
   <!-- ========================================================= -->
-  <!-- Modal: Nota de texto / Editar pie de foto -->
+  <!-- Modal: Nota de texto / Editar ficha de hallazgo con dictado por voz -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal-card">
       <h3 id="noteModalTitle">Agregar Nota de Texto</h3>
-      <textarea id="noteModalTextarea" rows="4" placeholder="Escribe aquí la observación, medida o hallazgo en sitio..."></textarea>
+
+      <div class="field">
+        <label for="noteSystemSelect">Especialidad</label>
+        <select id="noteSystemSelect">
+          <option value="">General / Sin especificar</option>
+          <option value="CCTV">CCTV / Videovigilancia</option>
+          <option value="Control de Acceso">Control de Acceso</option>
+          <option value="Detección de Incendio">Detección de Incendio</option>
+          <option value="Intrusión">Intrusión / Alarmas</option>
+          <option value="BMS / HVAC">BMS / Automatización</option>
+          <option value="Canalización / Red">Canalización / Red / Eléctrico</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Requerimientos</label>
+        <div class="req-chips" id="noteReqChips">
+          <button type="button" class="req-chip-btn" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;" data-req="Punto nuevo">Punto nuevo</button>
+          <button type="button" class="req-chip-btn" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;" data-req="Reemplazo">Reemplazo</button>
+          <button type="button" class="req-chip-btn" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;" data-req="Requiere ducto/tubería">Requiere ducto</button>
+          <button type="button" class="req-chip-btn" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;" data-req="Requiere punto eléctrico">Punto eléctrico</button>
+          <button type="button" class="req-chip-btn" style="background:#f1f5f9;color:#334155;border-color:#cbd5e1;" data-req="Altura > 3.5m">Altura &gt; 3.5m</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="noteModalTextarea">Observación / Nota</label>
+        <div style="display:flex;gap:8px;align-items:stretch;">
+          <textarea id="noteModalTextarea" rows="4" placeholder="Escribe o dicta con el micrófono la observación..."></textarea>
+          <button type="button" class="btn-mic light" id="btnMicNote" title="Dictar por voz">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="23"/>
+              <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
       <div class="modal-actions">
         <button type="button" class="btn-modal-cancel" id="btnNoteModalCancel">Cancelar</button>
         <button type="button" class="btn-modal-ok" id="btnNoteModalSave">Guardar</button>
@@ -1298,19 +1619,7 @@
     </div>
   </div>
 
-  <!-- Modal: Texto corto para estampar sobre la foto -->
-  <div class="modal-backdrop" id="canvasTextModal">
-    <div class="modal-card">
-      <h3>Texto sobre la fotografía</h3>
-      <input type="text" id="canvasTextInput" placeholder="Ej. Punto de cámara 2.8m" maxlength="45" />
-      <div class="modal-actions">
-        <button type="button" class="btn-modal-cancel" id="btnCanvasTextCancel">Cancelar</button>
-        <button type="button" class="btn-modal-ok" id="btnCanvasTextOk">Colocar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Confirmación de acción (reemplazo seguro de confirm/alert) -->
+  <!-- Modal: Confirmación -->
   <div class="modal-backdrop" id="confirmModal">
     <div class="modal-card">
       <h3 id="confirmModalTitle">Confirmar</h3>
@@ -1322,22 +1631,19 @@
     </div>
   </div>
 
-  <!-- Modal: Opciones de envío cuando Web Share con archivos no está disponible -->
-  <div class="modal-backdrop" id="fallbackSendModal">
+  <!-- Modal: Respaldo si Web Share con archivo .doc no está disponible -->
+  <div class="modal-backdrop" id="wordFallbackModal">
     <div class="modal-card">
-      <h3>Enviar Reporte</h3>
+      <h3>Archivo Word (.doc) Generado</h3>
       <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;">
-        Este navegador no permite adjuntar archivos directamente desde la web. Elige cómo deseas enviar tu reporte:
+        El documento Word con todas tus fotografías incrustadas está listo. Puedes descargarlo o abrir tu correo:
       </p>
       <div style="display:flex;flex-direction:column;gap:9px;">
-        <button type="button" id="btnFallbackDownloadAll" style="padding:14px;border-radius:12px;border:none;background:#2563eb;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          1. Descargar todas las fotos anotadas
+        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+          1. Descargar Archivo Word (.doc)
         </button>
         <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          2. Abrir app de correo (mailto) con el texto
-        </button>
-        <button type="button" id="btnFallbackPrint" style="padding:14px;border-radius:12px;border:1.5px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          3. Exportar Reporte Completo (HTML / Imprimir PDF)
+          2. Abrir App de Correo (mailto)
         </button>
         <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
           Cerrar
@@ -1346,24 +1652,24 @@
     </div>
   </div>
 
-  <!-- Modal: Instrucciones de instalación en pantalla principal -->
+  <!-- Modal: Instrucciones de instalación manual -->
   <div class="modal-backdrop" id="installHelpModal">
     <div class="modal-card">
-      <h3>Instalar "Reporte Campo" en tu teléfono</h3>
+      <h3>Instalar "Reporte Campo"</h3>
       <p style="margin:0;color:#475569;font-size:0.88rem;">
-        Agrega esta aplicación a tu pantalla de inicio con su ícono de plano y lápiz para abrirla a pantalla completa:
+        Agrega esta aplicación a la pantalla de inicio de tu teléfono o tablet con su ícono de plano y lápiz:
       </p>
       <div class="install-steps">
         <div class="install-step">
           <span class="install-step-num">1</span>
           <div>
-            Toca el botón de menú del navegador: los <strong>tres puntos (⋮)</strong> arriba a la derecha en Chrome/Android, o el ícono <strong>Compartir (□↑)</strong> en Safari/iOS.
+            Toca el menú del navegador: los <strong>tres puntos (⋮)</strong> en Chrome/Android, o el ícono <strong>Compartir (□↑)</strong> en Safari/iPad/iPhone.
           </div>
         </div>
         <div class="install-step">
           <span class="install-step-num">2</span>
           <div>
-            Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong> y confirma en <strong>Instalar / Agregar</strong>.
+            Elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong> y confirma.
           </div>
         </div>
       </div>
@@ -1380,83 +1686,146 @@
     /* ESTADO Y PERSISTENCIA EN LOCALSTORAGE                                 */
     /* ===================================================================== */
     const KEYS = {
-      EMAIL: 'field_report_target_email_v1',
-      REPORT: 'field_report_current_v1'
+      EMAIL: 'field_report_target_email_v2',
+      AUTHOR: 'field_report_author_v2',
+      REPORT: 'field_report_current_v2',
+      HISTORY: 'field_report_history_v2'
     };
 
     let reportState = {
+      id: 'rep_' + Date.now(),
       siteTitle: '',
+      author: '',
       dateStr: formatFullDate(new Date()),
-      items: [] // { id, type: 'photo'|'note', timestamp, timeStr, text, baseImage?, finalImage? }
+      items: [] // { id, type: 'photo'|'note', timestamp, timeStr, system, reqs[], text, baseImage?, finalImage? }
     };
 
-    // Estado del editor de canvas
+    let historyList = [];
+
+    // Estado del editor táctil limpio
     let editorState = {
       editingItemId: null,
       baseImgObj: null,
-      strokes: [],        // Historial de trazos/figuras para Deshacer (Undo)
+      strokes: [],
       currentStroke: null,
       isDrawing: false,
-      tool: 'pen',        // 'pen' | 'arrow' | 'circle' | 'rect' | 'text'
+      tool: 'pen',        // 'pen' | 'arrow' | 'circle' | 'rect'
       color: '#ef4444',
-      lineWidth: 8,
-      pendingTextPos: null
+      lineWidth: 8
     };
 
     let editingNoteId = null;
     let confirmCallback = null;
     let deferredInstallPrompt = null;
+    let lastGeneratedDoc = null;
 
     /* ===================================================================== */
-    /* INSTALACIÓN PWA EN ANDROID / CHROME Y DETECCIÓN STANDALONE            */
+    /* INSTALACIÓN PWA                                                       */
     /* ===================================================================== */
     (function setupInstallButton() {
       const btnInstall = document.getElementById('btnInstallApp');
       const installHelpModal = document.getElementById('installHelpModal');
-      const btnInstallHelpClose = document.getElementById('btnInstallHelpClose');
 
-      function isRunningStandalone() {
-        return (
-          window.matchMedia('(display-mode: standalone)').matches ||
-          window.navigator.standalone === true
-        );
+      function isStandalone() {
+        return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       }
 
-      if (isRunningStandalone()) {
-        btnInstall.classList.add('hidden');
-      }
+      if (isStandalone()) btnInstall.classList.add('hidden');
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredInstallPrompt = e;
-        if (!isRunningStandalone()) {
-          btnInstall.classList.remove('hidden');
-        }
+        if (!isStandalone()) btnInstall.classList.remove('hidden');
       });
 
       window.addEventListener('appinstalled', () => {
         deferredInstallPrompt = null;
         btnInstall.classList.add('hidden');
-        showToast('Aplicación instalada en tu pantalla de inicio');
+        showToast('Aplicación instalada correctamente');
       });
 
       btnInstall.addEventListener('click', async () => {
         if (deferredInstallPrompt) {
           deferredInstallPrompt.prompt();
           const { outcome } = await deferredInstallPrompt.userChoice;
-          if (outcome === 'accepted') {
-            btnInstall.classList.add('hidden');
-          }
+          if (outcome === 'accepted') btnInstall.classList.add('hidden');
           deferredInstallPrompt = null;
         } else {
           installHelpModal.classList.add('open');
         }
       });
 
-      btnInstallHelpClose.addEventListener('click', () => {
+      document.getElementById('btnInstallHelpClose').addEventListener('click', () => {
         installHelpModal.classList.remove('open');
       });
     })();
+
+    /* ===================================================================== */
+    /* DICTADO POR VOZ NATIVO (WEB SPEECH API EN ESPAÑOL)                    */
+    /* ===================================================================== */
+    function setupVoiceDictation(buttonId, targetInputId) {
+      const btn = document.getElementById(buttonId);
+      const input = document.getElementById(targetInputId);
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        btn.addEventListener('click', () => {
+          showToast('Dictado por voz no soportado en este navegador');
+        });
+        return;
+      }
+
+      let recognition = null;
+      let isListening = false;
+
+      btn.addEventListener('click', () => {
+        if (isListening && recognition) {
+          recognition.stop();
+          return;
+        }
+
+        recognition = new SpeechRecognition();
+        recognition.lang = 'es-ES';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+
+        recognition.onstart = () => {
+          isListening = true;
+          btn.classList.add('listening');
+          showToast('Escuchando... habla ahora');
+        };
+
+        recognition.onresult = (event) => {
+          const transcript = event.results[0][0].transcript.trim();
+          if (transcript) {
+            const current = input.value.trim();
+            input.value = current ? `${current} ${transcript}` : transcript;
+            input.dispatchEvent(new Event('input'));
+          }
+        };
+
+        recognition.onerror = (event) => {
+          if (event.error !== 'aborted') {
+            showToast('No se pudo reconocer voz. Verifica permisos de micrófono.');
+          }
+        };
+
+        recognition.onend = () => {
+          isListening = false;
+          btn.classList.remove('listening');
+        };
+
+        try {
+          recognition.start();
+        } catch (err) {
+          isListening = false;
+          btn.classList.remove('listening');
+        }
+      });
+    }
+
+    setupVoiceDictation('btnMicPhoto', 'photoCaptionInput');
+    setupVoiceDictation('btnMicNote', 'noteModalTextarea');
 
     /* ===================================================================== */
     /* UTILIDADES GENERALES                                                  */
@@ -1490,16 +1859,6 @@
       }[m]));
     }
 
-    function dataUrlToFile(dataUrl, filename) {
-      const arr = dataUrl.split(',');
-      const mime = arr[0].match(/:(.*?);/)[1];
-      const bstr = atob(arr[1]);
-      let n = bstr.length;
-      const u8arr = new Uint8Array(n);
-      while (n--) u8arr[n] = bstr.charCodeAt(n);
-      return new File([u8arr], filename, { type: mime });
-    }
-
     function openConfirmModal(title, message, onConfirm) {
       document.getElementById('confirmModalTitle').textContent = title;
       document.getElementById('confirmModalMessage').textContent = message;
@@ -1523,13 +1882,28 @@
         localStorage.setItem(KEYS.REPORT, JSON.stringify(reportState));
         return true;
       } catch (err) {
-        showToast('Memoria llena: elimina alguna foto antigua');
+        showToast('Memoria llena: archiva o elimina fotos antiguas');
         return false;
       }
     }
 
+    function saveHistoryToStorage() {
+      try {
+        localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyList));
+        updateHistoryBadge();
+        return true;
+      } catch (err) {
+        showToast('Almacenamiento lleno: elimina visitas antiguas del historial');
+        return false;
+      }
+    }
+
+    function updateHistoryBadge() {
+      document.getElementById('historyBadgeCount').textContent = historyList.length;
+      document.getElementById('historyTotalLabel').textContent = `${historyList.length} ${historyList.length === 1 ? 'visita' : 'visitas'}`;
+    }
+
     function loadInitialState() {
-      // Correo persistente
       const savedEmail = localStorage.getItem(KEYS.EMAIL) || '';
       const emailInput = document.getElementById('inputEmail');
       const editBtn = document.getElementById('btnToggleEditEmail');
@@ -1540,7 +1914,9 @@
         editBtn.classList.remove('hidden');
       }
 
-      // Reporte en progreso
+      const savedAuthor = localStorage.getItem(KEYS.AUTHOR) || '';
+      reportState.author = savedAuthor;
+
       const savedReport = localStorage.getItem(KEYS.REPORT);
       if (savedReport) {
         try {
@@ -1551,14 +1927,48 @@
         } catch (e) {}
       }
 
+      const savedHist = localStorage.getItem(KEYS.HISTORY);
+      if (savedHist) {
+        try {
+          const parsedHist = JSON.parse(savedHist);
+          if (Array.isArray(parsedHist)) historyList = parsedHist;
+        } catch (e) {}
+      }
+
       document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
       document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
+      document.getElementById('inputAuthor').value = reportState.author || savedAuthor;
+      updateHistoryBadge();
       renderTimeline();
+      renderHistory();
     }
 
     /* ===================================================================== */
-    /* DATOS GENERALES (CORREO Y TÍTULO)                                     */
+    /* NAVEGACIÓN DE PESTAÑAS Y DATOS GENERALES                              */
     /* ===================================================================== */
+    const tabBtnCurrent = document.getElementById('tabBtnCurrent');
+    const tabBtnHistory = document.getElementById('tabBtnHistory');
+    const viewCurrent = document.getElementById('viewCurrent');
+    const viewHistory = document.getElementById('viewHistory');
+    const bottomBarCurrent = document.getElementById('bottomBarCurrent');
+
+    tabBtnCurrent.addEventListener('click', () => {
+      tabBtnCurrent.classList.add('active');
+      tabBtnHistory.classList.remove('active');
+      viewCurrent.classList.remove('hidden');
+      viewHistory.classList.add('hidden');
+      bottomBarCurrent.classList.remove('hidden');
+    });
+
+    tabBtnHistory.addEventListener('click', () => {
+      tabBtnHistory.classList.add('active');
+      tabBtnCurrent.classList.remove('active');
+      viewHistory.classList.remove('hidden');
+      viewCurrent.classList.add('hidden');
+      bottomBarCurrent.classList.add('hidden');
+      renderHistory();
+    });
+
     const inputEmailEl = document.getElementById('inputEmail');
     const btnToggleEditEmail = document.getElementById('btnToggleEditEmail');
 
@@ -1583,6 +1993,12 @@
       saveReportToStorage();
     });
 
+    document.getElementById('inputAuthor').addEventListener('input', (e) => {
+      reportState.author = e.target.value;
+      localStorage.setItem(KEYS.AUTHOR, e.target.value.trim());
+      saveReportToStorage();
+    });
+
     document.getElementById('btnNewReport').addEventListener('click', () => {
       if (reportState.items.length === 0 && !reportState.siteTitle.trim()) {
         reportState.dateStr = formatFullDate(new Date());
@@ -1592,33 +2008,81 @@
       }
       openConfirmModal(
         'Iniciar nuevo reporte',
-        'Se borrarán las fotos y notas del reporte actual para comenzar uno limpio. Tu correo destino se mantendrá guardado.',
+        'Se limpiarán las fotos y notas del reporte actual para iniciar uno nuevo (si deseas conservarlo primero, usa el botón "Guardar" en la barra inferior).',
         () => {
-          reportState = {
-            siteTitle: '',
-            dateStr: formatFullDate(new Date()),
-            items: []
-          };
-          document.getElementById('inputSiteTitle').value = '';
-          document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
-          saveReportToStorage();
-          renderTimeline();
+          resetCurrentReport();
           showToast('Nuevo reporte iniciado');
         }
       );
     });
 
+    function resetCurrentReport() {
+      const author = localStorage.getItem(KEYS.AUTHOR) || document.getElementById('inputAuthor').value.trim();
+      reportState = {
+        id: 'rep_' + Date.now(),
+        siteTitle: '',
+        author,
+        dateStr: formatFullDate(new Date()),
+        items: []
+      };
+      document.getElementById('inputSiteTitle').value = '';
+      document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+      saveReportToStorage();
+      renderTimeline();
+    }
+
     /* ===================================================================== */
-    /* NOTAS DE TEXTO Y EDICIÓN DE PIE DE FOTO                               */
+    /* CHIPS DE REQUERIMIENTOS                                               */
+    /* ===================================================================== */
+    document.querySelectorAll('#photoReqChips .req-chip-btn, #noteReqChips .req-chip-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.toggle('selected');
+        if (btn.closest('#noteReqChips')) {
+          if (btn.classList.contains('selected')) {
+            btn.style.background = '#d97706';
+            btn.style.color = '#ffffff';
+            btn.style.borderColor = '#fbbf24';
+          } else {
+            btn.style.background = '#f1f5f9';
+            btn.style.color = '#334155';
+            btn.style.borderColor = '#cbd5e1';
+          }
+        }
+      });
+    });
+
+    function getSelectedReqs(containerId) {
+      return Array.from(document.querySelectorAll(`#${containerId} .req-chip-btn.selected`))
+        .map(b => b.dataset.req);
+    }
+
+    function setSelectedReqs(containerId, reqs = []) {
+      const isNote = containerId === 'noteReqChips';
+      document.querySelectorAll(`#${containerId} .req-chip-btn`).forEach(btn => {
+        const active = reqs.includes(btn.dataset.req);
+        btn.classList.toggle('selected', active);
+        if (isNote) {
+          btn.style.background = active ? '#d97706' : '#f1f5f9';
+          btn.style.color = active ? '#ffffff' : '#334155';
+          btn.style.borderColor = active ? '#fbbf24' : '#cbd5e1';
+        }
+      });
+    }
+
+    /* ===================================================================== */
+    /* NOTAS DE TEXTO Y EDICIÓN DE FICHA                                     */
     /* ===================================================================== */
     const noteModal = document.getElementById('noteModal');
     const noteModalTitle = document.getElementById('noteModalTitle');
     const noteModalTextarea = document.getElementById('noteModalTextarea');
+    const noteSystemSelect = document.getElementById('noteSystemSelect');
 
     document.getElementById('btnAddTextNote').addEventListener('click', () => {
       editingNoteId = null;
       noteModalTitle.textContent = 'Agregar Nota de Texto';
       noteModalTextarea.value = '';
+      noteSystemSelect.value = '';
+      setSelectedReqs('noteReqChips', []);
       noteModal.classList.add('open');
       setTimeout(() => noteModalTextarea.focus(), 100);
     });
@@ -1629,6 +2093,8 @@
 
     document.getElementById('btnNoteModalSave').addEventListener('click', () => {
       const text = noteModalTextarea.value.trim();
+      const system = noteSystemSelect.value;
+      const reqs = getSelectedReqs('noteReqChips');
 
       if (editingNoteId) {
         const item = reportState.items.find(x => x.id === editingNoteId);
@@ -1638,13 +2104,15 @@
             return;
           }
           item.text = text;
+          item.system = system;
+          item.reqs = reqs;
           saveReportToStorage();
           renderTimeline();
           showToast('Registro actualizado');
         }
       } else {
         if (!text) {
-          showToast('Escribe una observación antes de guardar');
+          showToast('Escribe o dicta una observación antes de guardar');
           return;
         }
         const now = new Date();
@@ -1653,6 +2121,8 @@
           type: 'note',
           timestamp: now.toISOString(),
           timeStr: formatTime(now),
+          system,
+          reqs,
           text
         });
         saveReportToStorage();
@@ -1667,14 +2137,16 @@
       const item = reportState.items.find(x => x.id === id);
       if (!item) return;
       editingNoteId = id;
-      noteModalTitle.textContent = item.type === 'photo' ? 'Editar pie de foto' : 'Editar nota de texto';
+      noteModalTitle.textContent = item.type === 'photo' ? 'Editar nota y etiquetas de foto' : 'Editar nota de texto';
       noteModalTextarea.value = item.text || '';
+      noteSystemSelect.value = item.system || '';
+      setSelectedReqs('noteReqChips', item.reqs || []);
       noteModal.classList.add('open');
       setTimeout(() => noteModalTextarea.focus(), 100);
     }
 
     /* ===================================================================== */
-    /* CAPTURA DE FOTO Y EDITOR TÁCTIL SOBRE CANVAS                          */
+    /* CAPTURA DE FOTO Y EDITOR TÁCTIL LIMPIO                                */
     /* ===================================================================== */
     const cameraInput = document.getElementById('cameraInput');
     const photoEditorModal = document.getElementById('photoEditorModal');
@@ -1694,7 +2166,6 @@
       reader.onload = (ev) => {
         const img = new Image();
         img.onload = () => {
-          // Redimensionar base a máximo 1024px para fluidez táctil y compresión óptima
           const maxDim = 1024;
           const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
           const offscreen = document.createElement('canvas');
@@ -1702,10 +2173,10 @@
           offscreen.height = Math.round(img.height * scale);
           offscreen.getContext('2d').drawImage(img, 0, 0, offscreen.width, offscreen.height);
 
-          const resizedDataUrl = offscreen.toDataURL('image/jpeg', 0.85);
+          const resizedDataUrl = offscreen.toDataURL('image/jpeg', 0.84);
           const cleanImg = new Image();
           cleanImg.onload = () => {
-            openPhotoEditor(cleanImg, null, '');
+            openPhotoEditor(cleanImg, null, '', '', []);
           };
           cleanImg.src = resizedDataUrl;
         };
@@ -1714,7 +2185,7 @@
       reader.readAsDataURL(file);
     });
 
-    function openPhotoEditor(imgObj, existingItemId = null, existingCaption = '') {
+    function openPhotoEditor(imgObj, existingItemId = null, existingCaption = '', existingSystem = '', existingReqs = []) {
       editorState.editingItemId = existingItemId;
       editorState.baseImgObj = imgObj;
       editorState.strokes = [];
@@ -1725,6 +2196,9 @@
       drawCanvas.height = imgObj.height;
 
       document.getElementById('photoCaptionInput').value = existingCaption;
+      document.getElementById('photoSystemSelect').value = existingSystem;
+      setSelectedReqs('photoReqChips', existingReqs);
+
       photoEditorModal.classList.add('open');
       redrawCanvas();
     }
@@ -1735,12 +2209,11 @@
       const sourceUrl = item.baseImage || item.finalImage;
       const img = new Image();
       img.onload = () => {
-        openPhotoEditor(img, item.id, item.text || '');
+        openPhotoEditor(img, item.id, item.text || '', item.system || '', item.reqs || []);
       };
       img.src = sourceUrl;
     }
 
-    // Selección de herramienta
     document.querySelectorAll('#toolSelector .tool-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#toolSelector .tool-btn').forEach(b => b.classList.remove('active'));
@@ -1749,7 +2222,6 @@
       });
     });
 
-    // Selección de color
     document.querySelectorAll('#colorPalette .color-dot').forEach(dot => {
       dot.addEventListener('click', () => {
         document.querySelectorAll('#colorPalette .color-dot').forEach(d => d.classList.remove('active'));
@@ -1758,7 +2230,6 @@
       });
     });
 
-    // Selección de grosor
     document.querySelectorAll('#strokeSelector .size-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('#strokeSelector .size-btn').forEach(b => b.classList.remove('active'));
@@ -1767,7 +2238,6 @@
       });
     });
 
-    // Deshacer y Limpiar
     document.getElementById('btnEditorUndo').addEventListener('click', () => {
       if (editorState.strokes.length > 0) {
         editorState.strokes.pop();
@@ -1784,7 +2254,6 @@
       photoEditorModal.classList.remove('open');
     });
 
-    // Coordenadas exactas escaladas al tamaño real del canvas
     function getCanvasCoords(clientX, clientY) {
       const rect = drawCanvas.getBoundingClientRect();
       const scaleX = drawCanvas.width / rect.width;
@@ -1797,15 +2266,6 @@
 
     function handlePointerDown(clientX, clientY) {
       const pos = getCanvasCoords(clientX, clientY);
-
-      if (editorState.tool === 'text') {
-        editorState.pendingTextPos = pos;
-        document.getElementById('canvasTextInput').value = '';
-        document.getElementById('canvasTextModal').classList.add('open');
-        setTimeout(() => document.getElementById('canvasTextInput').focus(), 100);
-        return;
-      }
-
       editorState.isDrawing = true;
       editorState.currentStroke = {
         tool: editorState.tool,
@@ -1837,7 +2297,6 @@
       redrawCanvas();
     }
 
-    // Eventos táctiles
     drawCanvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         e.preventDefault();
@@ -1857,34 +2316,10 @@
       handlePointerUp();
     }, { passive: false });
 
-    // Eventos de ratón (soporte escritorio/PC)
     drawCanvas.addEventListener('mousedown', (e) => handlePointerDown(e.clientX, e.clientY));
     window.addEventListener('mousemove', (e) => handlePointerMove(e.clientX, e.clientY));
     window.addEventListener('mouseup', () => handlePointerUp());
 
-    // Confirmación de texto corto sobre canvas
-    document.getElementById('btnCanvasTextCancel').addEventListener('click', () => {
-      document.getElementById('canvasTextModal').classList.remove('open');
-      editorState.pendingTextPos = null;
-    });
-
-    document.getElementById('btnCanvasTextOk').addEventListener('click', () => {
-      const txt = document.getElementById('canvasTextInput').value.trim();
-      document.getElementById('canvasTextModal').classList.remove('open');
-      if (txt && editorState.pendingTextPos) {
-        editorState.strokes.push({
-          tool: 'text',
-          color: editorState.color,
-          lineWidth: editorState.lineWidth,
-          pos: editorState.pendingTextPos,
-          text: txt
-        });
-        redrawCanvas();
-      }
-      editorState.pendingTextPos = null;
-    });
-
-    // Renderizado completo del canvas (Imagen base + trazos)
     function redrawCanvas() {
       if (!editorState.baseImgObj) return;
       ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
@@ -1893,7 +2328,6 @@
       const allStrokes = [...editorState.strokes];
       if (editorState.currentStroke) allStrokes.push(editorState.currentStroke);
 
-      // Factor proporcional para que el grosor se vea consistente en fotos grandes o pequeñas
       const scaleFactor = Math.max(drawCanvas.width, drawCanvas.height) / 800;
 
       allStrokes.forEach(s => {
@@ -1919,9 +2353,7 @@
             ctx.stroke();
           }
         } else if (s.tool === 'rect') {
-          const w = s.end.x - s.start.x;
-          const h = s.end.y - s.start.y;
-          ctx.strokeRect(s.start.x, s.start.y, w, h);
+          ctx.strokeRect(s.start.x, s.start.y, s.end.x - s.start.x, s.end.y - s.start.y);
         } else if (s.tool === 'circle') {
           const rx = Math.abs(s.end.x - s.start.x) / 2;
           const ry = Math.abs(s.end.y - s.start.y) / 2;
@@ -1932,23 +2364,6 @@
           ctx.stroke();
         } else if (s.tool === 'arrow') {
           drawArrow(ctx, s.start.x, s.start.y, s.end.x, s.end.y, lw);
-        } else if (s.tool === 'text') {
-          const fontSize = Math.round((22 + s.lineWidth * 1.6) * scaleFactor);
-          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-          const metrics = ctx.measureText(s.text);
-          const padX = 10 * scaleFactor;
-          const padY = 6 * scaleFactor;
-          const boxW = metrics.width + padX * 2;
-          const boxH = fontSize + padY * 2;
-
-          // Fondo oscuro semitransparente para máxima legibilidad sobre cualquier foto
-          ctx.fillStyle = 'rgba(15, 23, 42, 0.82)';
-          ctx.beginPath();
-          ctx.roundRect(s.pos.x - padX, s.pos.y - fontSize, boxW, boxH, 8 * scaleFactor);
-          ctx.fill();
-
-          ctx.fillStyle = s.color;
-          ctx.fillText(s.text, s.pos.x, s.pos.y);
         }
 
         ctx.restore();
@@ -1974,21 +2389,23 @@
       context.fill();
     }
 
-    // Guardar fotografía fusionada en JPEG (~1024px) dentro del hilo cronológico
     document.getElementById('btnEditorSave').addEventListener('click', () => {
       redrawCanvas();
       const finalMergedJpeg = drawCanvas.toDataURL('image/jpeg', 0.78);
       const caption = document.getElementById('photoCaptionInput').value.trim();
+      const system = document.getElementById('photoSystemSelect').value;
+      const reqs = getSelectedReqs('photoReqChips');
 
       if (editorState.editingItemId) {
         const item = reportState.items.find(x => x.id === editorState.editingItemId);
         if (item) {
           item.finalImage = finalMergedJpeg;
           item.text = caption;
+          item.system = system;
+          item.reqs = reqs;
         }
       } else {
         const now = new Date();
-        // Guardamos también baseImage para permitir volver a rayar limpia si se desea
         const baseCanvas = document.createElement('canvas');
         baseCanvas.width = editorState.baseImgObj.width;
         baseCanvas.height = editorState.baseImgObj.height;
@@ -2000,6 +2417,8 @@
           type: 'photo',
           timestamp: now.toISOString(),
           timeStr: formatTime(now),
+          system,
+          reqs,
           text: caption,
           baseImage: baseJpeg,
           finalImage: finalMergedJpeg
@@ -2014,7 +2433,7 @@
     });
 
     /* ===================================================================== */
-    /* RENDERIZADO DE LA VISTA PREVIA CRONOLÓGICA                            */
+    /* RENDERIZADO DE LA SECUENCIA CRONOLÓGICA                               */
     /* ===================================================================== */
     function renderTimeline() {
       const container = document.getElementById('timelineContainer');
@@ -2031,7 +2450,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <polyline points="21 15 16 10 5 21"/>
             </svg>
-            <p>Aún no hay fotos ni notas en este reporte.<br>Usa los botones superiores para registrar en orden.</p>
+            <p>Aún no hay fotos ni notas en este reporte.<br>Toma fotos, ráyalas o dicta notas en orden cronológico.</p>
           </div>
         `;
         return;
@@ -2041,7 +2460,14 @@
         const num = idx + 1;
         const isPhoto = item.type === 'photo';
         const badgeClass = isPhoto ? 'type-photo' : 'type-note';
-        const badgeLabel = isPhoto ? 'Foto anotada' : 'Nota';
+        const badgeLabel = isPhoto ? 'Foto' : 'Nota';
+
+        const tags = [];
+        if (item.system) tags.push(`<span class="tag-chip system">${escapeHtml(item.system)}</span>`);
+        if (Array.isArray(item.reqs)) {
+          item.reqs.forEach(r => tags.push(`<span class="tag-chip req">${escapeHtml(r)}</span>`));
+        }
+        const tagsHtml = tags.length ? `<div class="tags-row">${tags.join('')}</div>` : '';
 
         const photoBlock = isPhoto ? `
           <div class="entry-img-wrap">
@@ -2051,7 +2477,7 @@
 
         const textContent = item.text
           ? `<div class="entry-text">${escapeHtml(item.text)}</div>`
-          : `<div class="entry-text empty-caption">Sin pie de foto</div>`;
+          : `<div class="entry-text empty-caption">Sin descripción</div>`;
 
         const redrawButton = isPhoto ? `
           <button type="button" class="btn-icon-sm" onclick="reEditPhotoItem('${item.id}')" title="Volver a rayar">
@@ -2061,23 +2487,26 @@
 
         return `
           <article class="entry-card">
-            <div class="entry-top">
-              <div class="entry-meta">
-                <span class="entry-num">${num}</span>
-                <span class="entry-type ${badgeClass}">${badgeLabel}</span>
-                <span class="entry-time">${escapeHtml(item.timeStr)}</span>
+            <div>
+              <div class="entry-top">
+                <div class="entry-meta">
+                  <span class="entry-num">${num}</span>
+                  <span class="entry-type ${badgeClass}">${badgeLabel}</span>
+                  <span class="entry-time">${escapeHtml(item.timeStr)}</span>
+                </div>
+                <div class="entry-actions">
+                  ${redrawButton}
+                  <button type="button" class="btn-icon-sm" onclick="openEditItemText('${item.id}')" title="Editar nota">
+                    Editar
+                  </button>
+                  <button type="button" class="btn-icon-sm btn-icon-danger" onclick="deleteItem('${item.id}')" title="Eliminar">
+                    ✕
+                  </button>
+                </div>
               </div>
-              <div class="entry-actions">
-                ${redrawButton}
-                <button type="button" class="btn-icon-sm" onclick="openEditItemText('${item.id}')" title="Editar texto">
-                  Texto
-                </button>
-                <button type="button" class="btn-icon-sm btn-icon-danger" onclick="deleteItem('${item.id}')" title="Eliminar">
-                  ✕
-                </button>
-              </div>
+              ${tagsHtml}
+              ${photoBlock}
             </div>
-            ${photoBlock}
             ${textContent}
           </article>
         `;
@@ -2098,210 +2527,294 @@
     }
 
     /* ===================================================================== */
-    /* ENVÍO POR CORREO (WEB SHARE API + FALLBACKS) Y EXPORTACIÓN HTML/PDF   */
+    /* HISTORIAL DE VISITAS GUARDADAS                                        */
     /* ===================================================================== */
-    function buildReportSummaryText() {
-      const targetEmail = document.getElementById('inputEmail').value.trim();
-      const siteTitle = reportState.siteTitle.trim() || 'Visita en Campo';
-      const lines = [
-        `REPORTE DE VISITA EN CAMPO`,
-        `Sitio / Cliente: ${siteTitle}`,
-        `Fecha: ${reportState.dateStr}`,
-        targetEmail ? `Correo destino: ${targetEmail}` : '',
-        `----------------------------------------`,
-        ``
-      ].filter(Boolean);
-
-      let photoIndex = 0;
-      reportState.items.forEach((item, idx) => {
-        const step = idx + 1;
-        if (item.type === 'photo') {
-          photoIndex++;
-          const fileName = `${String(photoIndex).padStart(2, '0')}_foto.jpg`;
-          lines.push(`${step}. [${item.timeStr}] FOTO (${fileName}): ${item.text || '(Sin observación)'}`);
-        } else {
-          lines.push(`${step}. [${item.timeStr}] NOTA: ${item.text}`);
-        }
-      });
-
-      return {
-        targetEmail,
-        subject: `Reporte de Visita: ${siteTitle} (${reportState.dateStr})`,
-        body: lines.join('\n')
-      };
-    }
-
-    function getNumberedPhotoFiles() {
-      const files = [];
-      let photoIndex = 0;
-      reportState.items.forEach((item) => {
-        if (item.type === 'photo' && item.finalImage) {
-          photoIndex++;
-          const filename = `${String(photoIndex).padStart(2, '0')}_foto.jpg`;
-          files.push(dataUrlToFile(item.finalImage, filename));
-        }
-      });
-      return files;
-    }
-
-    document.getElementById('btnSendReport').addEventListener('click', async () => {
+    document.getElementById('btnArchiveCurrent').addEventListener('click', () => {
       if (reportState.items.length === 0) {
-        showToast('Agrega al menos una foto o nota antes de enviar');
+        showToast('Agrega al menos una foto o nota antes de guardar');
         return;
       }
 
-      const { targetEmail, subject, body } = buildReportSummaryText();
-      const photoFiles = getNumberedPhotoFiles();
+      const snapshot = JSON.parse(JSON.stringify(reportState));
+      snapshot.savedAt = formatFullDate(new Date()) + ' ' + formatTime(new Date());
 
-      // Intentar Web Share API con archivos adjuntos (ideal en Android / iOS)
-      if (photoFiles.length > 0 && navigator.canShare && navigator.canShare({ files: photoFiles })) {
-        try {
-          await navigator.share({
-            title: subject,
-            text: body,
-            files: photoFiles
-          });
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
-      } else if (photoFiles.length === 0 && navigator.share) {
-        try {
-          await navigator.share({
-            title: subject,
-            text: body
-          });
-          return;
-        } catch (err) {
-          if (err.name === 'AbortError') return;
-        }
+      const existingIdx = historyList.findIndex(h => h.id === snapshot.id);
+      if (existingIdx >= 0) {
+        historyList[existingIdx] = snapshot;
+      } else {
+        historyList.unshift(snapshot);
       }
 
-      // Si el navegador no soporta compartir archivos (ej. PC o navegador antiguo), abrir modal de respaldo
-      document.getElementById('fallbackSendModal').classList.add('open');
-    });
-
-    // Botones del modal de respaldo
-    document.getElementById('btnFallbackClose').addEventListener('click', () => {
-      document.getElementById('fallbackSendModal').classList.remove('open');
-    });
-
-    document.getElementById('btnFallbackDownloadAll').addEventListener('click', () => {
-      const files = getNumberedPhotoFiles();
-      if (files.length === 0) {
-        showToast('No hay fotos para descargar');
-        return;
+      if (saveHistoryToStorage()) {
+        showToast('Visita guardada en el historial');
       }
-      files.forEach((file, idx) => {
-        setTimeout(() => {
-          const url = URL.createObjectURL(file);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = file.name;
-          a.click();
-          URL.revokeObjectURL(url);
-        }, idx * 250);
-      });
-      showToast(`Descargando ${files.length} fotografía(s)...`);
     });
 
-    document.getElementById('btnFallbackMailto').addEventListener('click', () => {
-      const { targetEmail, subject, body } = buildReportSummaryText();
-      window.location.href = `mailto:${encodeURIComponent(targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    });
-
-    document.getElementById('btnFallbackPrint').addEventListener('click', () => {
-      document.getElementById('fallbackSendModal').classList.remove('open');
-      exportPrintableReport();
-    });
-
-    // Exportar reporte autocontenido en HTML imprimible / PDF
-    document.getElementById('btnExportHtml').addEventListener('click', () => {
-      if (reportState.items.length === 0) {
-        showToast('Agrega contenido antes de exportar');
-        return;
-      }
-      exportPrintableReport();
-    });
-
-    function exportPrintableReport() {
-      const { targetEmail, subject } = buildReportSummaryText();
-      const siteTitle = escapeHtml(reportState.siteTitle.trim() || 'Visita en Campo');
-
-      let photoCounter = 0;
-      const itemsHtml = reportState.items.map((item, idx) => {
-        const num = idx + 1;
-        if (item.type === 'photo') {
-          photoCounter++;
-          const fileName = `${String(photoCounter).padStart(2, '0')}_foto.jpg`;
-          return `
-            <div class="item">
-              <div class="item-head">
-                <strong>#${num} — Fotografía (${fileName})</strong>
-                <span>${escapeHtml(item.timeStr)}</span>
-              </div>
-              <img src="${item.finalImage}" alt="${fileName}" />
-              <p class="caption">${item.text ? escapeHtml(item.text) : '<em>Sin pie de foto</em>'}</p>
-            </div>
-          `;
-        }
-        return `
-          <div class="item">
-            <div class="item-head">
-              <strong>#${num} — Nota de Texto</strong>
-              <span>${escapeHtml(item.timeStr)}</span>
-            </div>
-            <p class="note-body">${escapeHtml(item.text)}</p>
+    function renderHistory() {
+      const container = document.getElementById('historyContainer');
+      if (historyList.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <p>No tienes visitas guardadas en el historial.<br>Usa el botón "Guardar" en la barra inferior para archivar tus recorridos.</p>
           </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = historyList.map((rep, idx) => {
+        const title = escapeHtml(rep.siteTitle || 'Visita sin título');
+        const photoCount = rep.items.filter(i => i.type === 'photo').length;
+        const noteCount = rep.items.filter(i => i.type === 'note').length;
+
+        return `
+          <article class="history-card">
+            <div>
+              <div class="section-header" style="margin-bottom:6px;">
+                <strong style="font-size:1rem;color:#0f172a;">${title}</strong>
+                <span class="date-pill">${escapeHtml(rep.dateStr)}</span>
+              </div>
+              <p style="margin:0;font-size:0.82rem;color:#475569;">
+                ${photoCount} foto(s) • ${noteCount} nota(s)
+                ${rep.author ? ` • Resp: ${escapeHtml(rep.author)}` : ''}
+              </p>
+            </div>
+
+            <div class="history-actions">
+              <button type="button" class="btn-icon-sm" style="justify-content:center;background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;" onclick="loadHistoryReport(${idx})">
+                Abrir
+              </button>
+              <button type="button" class="btn-icon-sm" style="justify-content:center;background:#ecfdf5;color:#047857;border-color:#a7f3d0;" onclick="shareHistoryWord(${idx})">
+                Word (.doc)
+              </button>
+              <button type="button" class="btn-icon-sm btn-icon-danger" onclick="deleteHistoryReport(${idx})" title="Eliminar del historial">
+                ✕
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function loadHistoryReport(idx) {
+      const rep = historyList[idx];
+      if (!rep) return;
+      reportState = JSON.parse(JSON.stringify(rep));
+      document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+      document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
+      document.getElementById('inputAuthor').value = reportState.author || '';
+      saveReportToStorage();
+      renderTimeline();
+      tabBtnCurrent.click();
+      showToast('Visita cargada para edición');
+    }
+
+    function deleteHistoryReport(idx) {
+      openConfirmModal(
+        'Eliminar visita guardada',
+        '¿Deseas borrar permanentemente esta visita del historial?',
+        () => {
+          historyList.splice(idx, 1);
+          saveHistoryToStorage();
+          renderHistory();
+          showToast('Visita eliminada del historial');
+        }
+      );
+    }
+
+    async function shareHistoryWord(idx) {
+      const rep = historyList[idx];
+      if (!rep) return;
+      await generateAndShareWord(rep);
+    }
+
+    /* ===================================================================== */
+    /* GENERACIÓN Y ENVÍO DE DOCUMENTO MICROSOFT WORD (.DOC) CON FOTOS       */
+    /* ===================================================================== */
+    function buildWordDocument(rep) {
+      const targetEmail = document.getElementById('inputEmail').value.trim();
+      const siteTitle = rep.siteTitle && rep.siteTitle.trim() ? rep.siteTitle.trim() : 'Visita Técnica en Campo';
+      const author = rep.author && rep.author.trim() ? rep.author.trim() : 'No especificado';
+      const safeName = siteTitle.replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
+      const filename = `Reporte_${safeName}_${rep.dateStr.replace(/\//g, '-')}.doc`;
+
+      let photoCount = 0;
+      const rowsHtml = rep.items.map((item, idx) => {
+        const num = idx + 1;
+        const isPhoto = item.type === 'photo';
+        if (isPhoto) photoCount++;
+
+        const badges = [];
+        if (item.system) badges.push(`<strong>Especialidad:</strong> ${escapeHtml(item.system)}`);
+        if (Array.isArray(item.reqs) && item.reqs.length) {
+          badges.push(`<strong>Requerimientos:</strong> ${escapeHtml(item.reqs.join(', '))}`);
+        }
+        const metaLine = badges.length
+          ? `<p style="margin:0 0 8pt 0;font-size:9.5pt;color:#1e3a8a;background:#eff6ff;padding:5pt 8pt;border-left:3pt solid #2563eb;">${badges.join(' &nbsp;|&nbsp; ')}</p>`
+          : '';
+
+        const imgHtml = isPhoto
+          ? `<div style="text-align:center;margin:8pt 0;">
+               <img src="${item.finalImage}" width="460" style="max-width:460pt;height:auto;border:1pt solid #cbd5e1;" />
+             </div>`
+          : '';
+
+        const textHtml = item.text
+          ? `<p style="margin:6pt 0 0 0;font-size:10.5pt;color:#0f172a;line-height:1.4;">${escapeHtml(item.text).replace(/\n/g, '<br/>')}</p>`
+          : `<p style="margin:6pt 0 0 0;font-size:9.5pt;color:#64748b;font-style:italic;">Sin descripción adicional.</p>`;
+
+        return `
+          <table width="100%" cellspacing="0" cellpadding="10" style="border:1pt solid #cbd5e1;border-collapse:collapse;margin-bottom:14pt;page-break-inside:avoid;">
+            <tr style="background:#f1f5f9;">
+              <td style="border-bottom:1pt solid #cbd5e1;font-size:10.5pt;font-weight:bold;color:#0f172a;">
+                #${num} — ${isPhoto ? `Evidencia Fotográfica #${photoCount}` : 'Nota de Campo'}
+              </td>
+              <td align="right" style="border-bottom:1pt solid #cbd5e1;font-size:9.5pt;color:#475569;">
+                Hora: ${escapeHtml(item.timeStr)}
+              </td>
+            </tr>
+            <tr>
+              <td colspan="2" style="background:#ffffff;">
+                ${metaLine}
+                ${imgHtml}
+                ${textHtml}
+              </td>
+            </tr>
+          </table>
         `;
       }).join('');
 
-      const htmlDoc = `<!DOCTYPE html>
-<html lang="es">
+      const wordHtml = `
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
 <head>
-  <meta charset="UTF-8" />
-  <title>${escapeHtml(subject)}</title>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(siteTitle)}</title>
+  <!--[if gte mso 9]>
+  <xml>
+    <w:WordDocument>
+      <w:View>Print</w:View>
+      <w:Zoom>100</w:Zoom>
+      <w:DoNotOptimizeForBrowser/>
+    </w:WordDocument>
+  </xml>
+  <![endif]-->
   <style>
-    body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; max-width: 820px; margin: 24px auto; padding: 0 16px; }
-    .header { border-bottom: 3px solid #1e3a8a; padding-bottom: 12px; margin-bottom: 20px; }
-    .header h1 { margin: 0 0 6px; font-size: 22px; color: #0f172a; }
-    .meta { font-size: 13px; color: #475569; line-height: 1.6; }
-    .item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 16px; page-break-inside: avoid; }
-    .item-head { display: flex; justify-content: space-between; font-size: 13px; color: #1e3a8a; margin-bottom: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px; }
-    img { max-width: 100%; max-height: 460px; display: block; margin: 0 auto 10px; border-radius: 6px; }
-    .caption, .note-body { margin: 0; font-size: 14px; line-height: 1.45; white-space: pre-wrap; }
-    .print-bar { background: #eff6ff; padding: 12px; border-radius: 8px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: center; }
-    .print-bar button { background: #1d4ed8; color: #fff; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-    @media print { .print-bar { display: none; } }
+    @page { size: letter; margin: 2cm 1.8cm; }
+    body { font-family: Calibri, Arial, sans-serif; color: #0f172a; font-size: 11pt; }
   </style>
 </head>
 <body>
-  <div class="print-bar">
-    <span>Reporte generado en sitio — Listo para guardar como PDF o imprimir</span>
-    <button onclick="window.print()">Imprimir / Guardar PDF</button>
-  </div>
-  <div class="header">
-    <h1>Reporte de Visita en Campo</h1>
-    <div class="meta">
-      <strong>Sitio / Cliente:</strong> ${siteTitle}<br/>
-      <strong>Fecha:</strong> ${escapeHtml(reportState.dateStr)}<br/>
-      ${targetEmail ? `<strong>Correo destino:</strong> ${escapeHtml(targetEmail)}` : ''}
-    </div>
-  </div>
-  ${itemsHtml}
+  <table width="100%" cellspacing="0" cellpadding="12" style="background:#0f172a;color:#ffffff;border-collapse:collapse;margin-bottom:16pt;">
+    <tr>
+      <td>
+        <div style="font-size:16pt;font-weight:bold;margin-bottom:4pt;">REPORTE DE VISITA EN CAMPO</div>
+        <div style="font-size:10pt;color:#cbd5e1;">Levantamiento Fotográfico y Hallazgos Técnicos</div>
+      </td>
+    </tr>
+  </table>
+
+  <table width="100%" cellspacing="0" cellpadding="8" style="border:1pt solid #cbd5e1;border-collapse:collapse;margin-bottom:18pt;font-size:10pt;">
+    <tr>
+      <td width="30%" style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Sitio / Cliente:</td>
+      <td width="70%" style="border:1pt solid #cbd5e1;">${escapeHtml(siteTitle)}</td>
+    </tr>
+    <tr>
+      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Fecha de Visita:</td>
+      <td style="border:1pt solid #cbd5e1;">${escapeHtml(rep.dateStr)}</td>
+    </tr>
+    <tr>
+      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Responsable:</td>
+      <td style="border:1pt solid #cbd5e1;">${escapeHtml(author)}</td>
+    </tr>
+    ${targetEmail ? `
+    <tr>
+      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Correo Destino:</td>
+      <td style="border:1pt solid #cbd5e1;">${escapeHtml(targetEmail)}</td>
+    </tr>` : ''}
+    <tr>
+      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Resumen:</td>
+      <td style="border:1pt solid #cbd5e1;">${rep.items.length} registro(s) en orden cronológico (${photoCount} fotografía(s) anotada(s))</td>
+    </tr>
+  </table>
+
+  <h2 style="font-size:13pt;color:#1e3a8a;border-bottom:1.5pt solid #1e3a8a;padding-bottom:4pt;margin-bottom:12pt;">
+    Desarrollo Cronológico de Hallazgos
+  </h2>
+
+  ${rowsHtml}
 </body>
 </html>`;
 
-      const blob = new Blob([htmlDoc], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
+      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
+      const file = new File([blob], filename, { type: 'application/msword' });
+      return { blob, file, filename, siteTitle, targetEmail, dateStr: rep.dateStr };
+    }
+
+    async function generateAndShareWord(rep) {
+      if (!rep || rep.items.length === 0) {
+        showToast('Agrega al menos una foto o nota antes de generar el Word');
+        return;
+      }
+
+      const docData = buildWordDocument(rep);
+      lastGeneratedDoc = docData;
+
+      const subject = `Reporte de Visita en Campo: ${docData.siteTitle} (${docData.dateStr})`;
+      const textBody = [
+        `Adjunto el reporte de visita en campo en formato Word (.doc) con las fotografías anotadas.`,
+        `Sitio / Cliente: ${docData.siteTitle}`,
+        `Fecha: ${docData.dateStr}`,
+        docData.targetEmail ? `Destinatario: ${docData.targetEmail}` : ''
+      ].filter(Boolean).join('\n');
+
+      // Intentar compartir el archivo .doc directamente vía menú nativo (Gmail, Outlook, WhatsApp, etc.)
+      if (navigator.canShare && navigator.canShare({ files: [docData.file] })) {
+        try {
+          await navigator.share({
+            title: subject,
+            text: textBody,
+            files: [docData.file]
+          });
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return;
+        }
+      }
+
+      // Respaldo automático si el navegador no soporta compartir archivos .doc directamente
+      downloadWordBlob(docData);
+      document.getElementById('wordFallbackModal').classList.add('open');
+    }
+
+    function downloadWordBlob(docData) {
+      const url = URL.createObjectURL(docData.blob);
       const a = document.createElement('a');
-      const safeName = (reportState.siteTitle.trim() || 'visita_campo').replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
       a.href = url;
-      a.download = `reporte_${safeName}_${reportState.dateStr.replace(/\//g, '-')}.html`;
+      a.download = docData.filename;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Reporte HTML descargado');
+      showToast(`Descargado: ${docData.filename}`);
     }
+
+    document.getElementById('btnGenerateWord').addEventListener('click', () => {
+      generateAndShareWord(reportState);
+    });
+
+    document.getElementById('btnFallbackClose').addEventListener('click', () => {
+      document.getElementById('wordFallbackModal').classList.remove('open');
+    });
+
+    document.getElementById('btnFallbackDownloadDoc').addEventListener('click', () => {
+      if (lastGeneratedDoc) downloadWordBlob(lastGeneratedDoc);
+    });
+
+    document.getElementById('btnFallbackMailto').addEventListener('click', () => {
+      if (!lastGeneratedDoc) return;
+      const subject = `Reporte de Visita: ${lastGeneratedDoc.siteTitle} (${lastGeneratedDoc.dateStr})`;
+      const body = `Hola,\n\nAdjunto el documento Word (${lastGeneratedDoc.filename}) correspondiente al levantamiento realizado en ${lastGeneratedDoc.siteTitle} el ${lastGeneratedDoc.dateStr}.\n\nSaludos.`;
+      window.location.href = `mailto:${encodeURIComponent(lastGeneratedDoc.targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    });
 
     // Arrancar aplicación
     loadInitialState();
