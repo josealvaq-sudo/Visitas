@@ -1440,7 +1440,7 @@
           <line x1="16" y1="13" x2="8" y2="13"/>
           <line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
-        <span>Generar y Enviar Word (.doc)</span>
+        <span>Generar y Enviar Word (.docx)</span>
       </button>
 
       <button type="button" class="btn-archive" id="btnArchiveCurrent" title="Guardar visita en historial e iniciar una nueva">
@@ -1544,22 +1544,22 @@
             <button type="button" class="req-chip-btn" data-req="Altura > 3.5m">Altura &gt; 3.5m</button>
           </div>
 
-          <!-- Nota descriptiva con dictado por voz -->
-          <div class="voice-input-group">
-            <input type="text" id="photoCaptionInput" placeholder="Nota o descripción del hallazgo..." />
-            <button type="button" class="btn-mic" id="btnMicPhoto" title="Dictar por voz">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                <line x1="12" y1="19" x2="12" y2="23"/>
-                <line x1="8" y1="23" x2="16" y2="23"/>
-              </svg>
-            </button>
-          </div>
-        </div>
-
-        <button type="button" class="btn-save-photo" id="btnEditorSave">
-          ✓ Guardar Fotografía
+  <!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
+  <div class="modal-backdrop" id="wordFallbackModal">
+    <div class="modal-card">
+      <h3>Archivo Word (.docx) Guardado</h3>
+      <p id="wordFallbackMessage" style="margin:0 0 12px;color:#334155;font-size:0.92rem;line-height:1.45;">
+        Archivo guardado en Descargas. Adjúntalo con el ícono del clip en tu correo.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+          Volver a descargar (.docx)
+        </button>
+        <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+          Abrir App de Correo (mailto)
+        </button>
+        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
+          Cerrar
         </button>
       </div>
     </div>
@@ -1626,33 +1626,33 @@
       <p id="confirmModalMessage" style="margin:0;color:#475569;font-size:0.94rem;"></p>
       <div class="modal-actions">
         <button type="button" class="btn-modal-cancel" id="btnConfirmCancel">Cancelar</button>
-        <button type="button" class="btn-modal-danger" id="btnConfirmOk">Confirmar</button>
-      </div>
+      <button type="button" class="btn-modal-danger" id="btnConfirmOk">Confirmar</button>
     </div>
   </div>
+</div>
 
-  <!-- Modal: Respaldo si Web Share con archivo .doc no está disponible -->
-  <div class="modal-backdrop" id="wordFallbackModal">
-    <div class="modal-card">
-      <h3>Archivo Word (.doc) Generado</h3>
-      <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;">
-        El documento Word con todas tus fotografías incrustadas está listo. Puedes descargarlo o abrir tu correo:
-      </p>
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          1. Descargar Archivo Word (.doc)
-        </button>
-        <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          2. Abrir App de Correo (mailto)
-        </button>
-        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
-          Cerrar
-        </button>
-      </div>
+<!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
+<div class="modal-backdrop" id="wordFallbackModal">
+  <div class="modal-card">
+    <h3>Archivo Word (.docx) Generado</h3>
+    <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;">
+      El documento Word (.docx) con todas tus fotografías incrustadas está listo. Puedes descargarlo o abrir tu correo:
+    </p>
+    <div style="display:flex;flex-direction:column;gap:9px;">
+      <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+        1. Descargar Archivo Word (.docx)
+      </button>
+      <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+        2. Abrir App de Correo (mailto)
+      </button>
+      <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
+        Cerrar
+      </button>
     </div>
   </div>
+</div>
 
-  <!-- Modal: Instrucciones de instalación manual -->
+<!-- Modal: Instrucciones de instalación manual -->
   <div class="modal-backdrop" id="installHelpModal">
     <div class="modal-card">
       <h3>Instalar "Reporte Campo"</h3>
@@ -2584,7 +2584,7 @@
                 Abrir
               </button>
               <button type="button" class="btn-icon-sm" style="justify-content:center;background:#ecfdf5;color:#047857;border-color:#a7f3d0;" onclick="shareHistoryWord(${idx})">
-                Word (.doc)
+                Word (.docx)
               </button>
               <button type="button" class="btn-icon-sm btn-icon-danger" onclick="deleteHistoryReport(${idx})" title="Eliminar del historial">
                 ✕
@@ -2624,134 +2624,431 @@
     async function shareHistoryWord(idx) {
       const rep = historyList[idx];
       if (!rep) return;
-      await generateAndShareWord(rep);
+      await shareDocxReport(rep);
     }
 
     /* ===================================================================== */
-    /* GENERACIÓN Y ENVÍO DE DOCUMENTO MICROSOFT WORD (.DOC) CON FOTOS       */
+    /* CONSTRUCTOR NATIVO DE ARCHIVO .DOCX AUTÉNTICO (OPENXML ECMA-376)      */
     /* ===================================================================== */
+    const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+
+    function xmlEscape(str) {
+      return String(str || '').replace(/[<>&'"]/g, c => ({
+        '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;'
+      }[c]));
+    }
+
+    function dataUrlToUint8Array(dataUrl) {
+      const base64 = dataUrl.split(',')[1] || '';
+      const binary = atob(base64);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+      return bytes;
+    }
+
+    function getJpegDimensions(bytes) {
+      let i = 2;
+      while (i + 9 < bytes.length) {
+        if (bytes[i] === 0xFF) {
+          const marker = bytes[i + 1];
+          if ((marker >= 0xC0 && marker <= 0xC3) || (marker >= 0xC5 && marker <= 0xC7) ||
+              (marker >= 0xC9 && marker <= 0xCB) || (marker >= 0xCD && marker <= 0xCF)) {
+            const height = (bytes[i + 5] << 8) | bytes[i + 6];
+            const width = (bytes[i + 7] << 8) | bytes[i + 8];
+            return { width: width || 1024, height: height || 768 };
+          }
+          const segLen = (bytes[i + 2] << 8) | bytes[i + 3];
+          i += 2 + segLen;
+        } else {
+          i++;
+        }
+      }
+      return { width: 1024, height: 768 };
+    }
+
+    const CRC32_TABLE = (() => {
+      const table = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        table[n] = c;
+      }
+      return table;
+    })();
+
+    function crc32(bytes) {
+      let crc = 0 ^ (-1);
+      for (let i = 0; i < bytes.length; i++) {
+        crc = (crc >>> 8) ^ CRC32_TABLE[(crc ^ bytes[i]) & 0xFF];
+      }
+      return (crc ^ (-1)) >>> 0;
+    }
+
+    function createZipArchive(entries) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      entries.forEach(entry => {
+        const nameBytes = encoder.encode(entry.name);
+        const dataBytes = entry.data instanceof Uint8Array ? entry.data : encoder.encode(entry.data);
+        const checksum = crc32(dataBytes);
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, checksum, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, checksum, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + dataBytes.length;
+      });
+
+      const centralDirSize = centralParts.reduce((sum, p) => sum + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, entries.length, true);
+      ev.setUint16(10, entries.length, true);
+      ev.setUint32(12, centralDirSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], { type: DOCX_MIME });
+    }
+
+    function buildDocxParagraphs(text, opts = {}) {
+      const lines = String(text || '').split('\n');
+      return lines.map(line => {
+        const rPr = [
+          opts.bold ? '<w:b/>' : '',
+          opts.italic ? '<w:i/>' : '',
+          opts.color ? `<w:color w:val="${opts.color}"/>` : '',
+          opts.size ? `<w:sz w:val="${opts.size}"/><w:szCs w:val="${opts.size}"/>` : ''
+        ].join('');
+        const pPr = opts.align ? `<w:pPr><w:jc w:val="${opts.align}"/></w:pPr>` : '';
+        return `<w:p>${pPr}<w:r><w:rPr>${rPr}</w:rPr><w:t xml:space="preserve">${xmlEscape(line)}</w:t></w:r></w:p>`;
+      }).join('');
+    }
+
     function buildWordDocument(rep) {
       const targetEmail = document.getElementById('inputEmail').value.trim();
       const siteTitle = rep.siteTitle && rep.siteTitle.trim() ? rep.siteTitle.trim() : 'Visita Técnica en Campo';
       const author = rep.author && rep.author.trim() ? rep.author.trim() : 'No especificado';
       const safeName = siteTitle.replace(/[^a-z0-9_-]/gi, '_').toLowerCase();
-      const filename = `Reporte_${safeName}_${rep.dateStr.replace(/\//g, '-')}.doc`;
+      const filename = `Reporte_Visita_${safeName}_${rep.dateStr.replace(/\//g, '-')}.docx`;
+
+      const mediaEntries = [];
+      const relsXmlList = [
+        `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>`
+      ];
 
       let photoCount = 0;
-      const rowsHtml = rep.items.map((item, idx) => {
+      const bodyBlocks = [];
+
+      // Encabezado del documento
+      bodyBlocks.push(`
+        <w:tbl>
+          <w:tblPr>
+            <w:tblW w:w="9360" w:type="dxa"/>
+            <w:tblCellMar>
+              <w:top w:w="180" w:type="dxa"/><w:left w:w="220" w:type="dxa"/>
+              <w:bottom w:w="180" w:type="dxa"/><w:right w:w="220" w:type="dxa"/>
+            </w:tblCellMar>
+          </w:tblPr>
+          <w:tr>
+            <w:tc>
+              <w:tcPr><w:tcW w:w="9360" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="0F172A"/></w:tcPr>
+              ${buildDocxParagraphs('REPORTE DE VISITA EN CAMPO', { bold: true, color: 'FFFFFF', size: 32 })}
+              ${buildDocxParagraphs('Levantamiento Fotográfico y Hallazgos Técnicos', { color: 'CBD5E1', size: 20 })}
+            </w:tc>
+          </w:tr>
+        </w:tbl>
+        <w:p/>
+      `);
+
+      const metaRows = [
+        ['Sitio / Cliente:', siteTitle],
+        ['Fecha de Visita:', rep.dateStr],
+        ['Responsable:', author]
+      ];
+      if (targetEmail) metaRows.push(['Correo Destino:', targetEmail]);
+      const totalPhotos = rep.items.filter(i => i.type === 'photo').length;
+      metaRows.push(['Resumen:', `${rep.items.length} registro(s) en orden cronológico (${totalPhotos} fotografía(s) anotada(s))`]);
+
+      const metaRowsXml = metaRows.map(([k, v]) => `
+        <w:tr>
+          <w:tc>
+            <w:tcPr><w:tcW w:w="2800" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/></w:tcPr>
+            ${buildDocxParagraphs(k, { bold: true, color: '1E293B', size: 20 })}
+          </w:tc>
+          <w:tc>
+            <w:tcPr><w:tcW w:w="6560" w:type="dxa"/></w:tcPr>
+            ${buildDocxParagraphs(v, { color: '0F172A', size: 20 })}
+          </w:tc>
+        </w:tr>
+      `).join('');
+
+      bodyBlocks.push(`
+        <w:tbl>
+          <w:tblPr>
+            <w:tblW w:w="9360" w:type="dxa"/>
+            <w:tblBorders>
+              <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:insideH w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              <w:insideV w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+            </w:tblBorders>
+            <w:tblCellMar>
+              <w:top w:w="100" w:type="dxa"/><w:left w:w="140" w:type="dxa"/>
+              <w:bottom w:w="100" w:type="dxa"/><w:right w:w="140" w:type="dxa"/>
+            </w:tblCellMar>
+          </w:tblPr>
+          ${metaRowsXml}
+        </w:tbl>
+        <w:p/>
+        ${buildDocxParagraphs('Desarrollo Cronológico de Hallazgos', { bold: true, color: '1E3A8A', size: 26 })}
+      `);
+
+      // Bloques cronológicos de hallazgos
+      rep.items.forEach((item, idx) => {
         const num = idx + 1;
         const isPhoto = item.type === 'photo';
-        if (isPhoto) photoCount++;
+        let imageDrawingXml = '';
 
-        const badges = [];
-        if (item.system) badges.push(`<strong>Especialidad:</strong> ${escapeHtml(item.system)}`);
-        if (Array.isArray(item.reqs) && item.reqs.length) {
-          badges.push(`<strong>Requerimientos:</strong> ${escapeHtml(item.reqs.join(', '))}`);
+        if (isPhoto && item.finalImage) {
+          photoCount++;
+          const imgBytes = dataUrlToUint8Array(item.finalImage);
+          const dims = getJpegDimensions(imgBytes);
+          const mediaName = `image${photoCount}.jpg`;
+          const rId = `rIdImg${photoCount}`;
+
+          mediaEntries.push({ name: `word/media/${mediaName}`, data: imgBytes });
+          relsXmlList.push(
+            `<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/${mediaName}"/>`
+          );
+
+          const maxWidthEmu = 5300000;
+          const maxHeightEmu = 4200000;
+          const ratio = Math.min(maxWidthEmu / dims.width, maxHeightEmu / dims.height);
+          const cx = Math.round(dims.width * ratio);
+          const cy = Math.round(dims.height * ratio);
+
+          imageDrawingXml = `
+            <w:p>
+              <w:pPr><w:jc w:val="center"/></w:pPr>
+              <w:r>
+                <w:drawing>
+                  <wp:inline distT="0" distB="0" distL="0" distR="0"
+                    xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">
+                    <wp:extent cx="${cx}" cy="${cy}"/>
+                    <wp:docPr id="${photoCount}" name="Evidencia_${photoCount}"/>
+                    <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+                      <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                        <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                          <pic:nvPicPr>
+                            <pic:cNvPr id="${photoCount}" name="${mediaName}"/>
+                            <pic:cNvPicPr/>
+                          </pic:nvPicPr>
+                          <pic:blipFill>
+                            <a:blip r:embed="${rId}"/>
+                            <a:stretch><a:fillRect/></a:stretch>
+                          </pic:blipFill>
+                          <pic:spPr>
+                            <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>
+                            <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                          </pic:spPr>
+                        </pic:pic>
+                      </a:graphicData>
+                    </a:graphic>
+                  </wp:inline>
+                </w:drawing>
+              </w:r>
+            </w:p>
+          `;
         }
-        const metaLine = badges.length
-          ? `<p style="margin:0 0 8pt 0;font-size:9.5pt;color:#1e3a8a;background:#eff6ff;padding:5pt 8pt;border-left:3pt solid #2563eb;">${badges.join(' &nbsp;|&nbsp; ')}</p>`
+
+        const tags = [];
+        if (item.system) tags.push(`Especialidad: ${item.system}`);
+        if (Array.isArray(item.reqs) && item.reqs.length) tags.push(`Requerimientos: ${item.reqs.join(', ')}`);
+        const metaTagXml = tags.length
+          ? buildDocxParagraphs(tags.join('  |  '), { bold: true, color: '1E40AF', size: 19 })
           : '';
 
-        const imgHtml = isPhoto
-          ? `<div style="text-align:center;margin:8pt 0;">
-               <img src="${item.finalImage}" width="460" style="max-width:460pt;height:auto;border:1pt solid #cbd5e1;" />
-             </div>`
-          : '';
+        const descXml = item.text
+          ? buildDocxParagraphs(item.text, { color: '0F172A', size: 21 })
+          : buildDocxParagraphs('Sin descripción adicional.', { italic: true, color: '64748B', size: 19 });
 
-        const textHtml = item.text
-          ? `<p style="margin:6pt 0 0 0;font-size:10.5pt;color:#0f172a;line-height:1.4;">${escapeHtml(item.text).replace(/\n/g, '<br/>')}</p>`
-          : `<p style="margin:6pt 0 0 0;font-size:9.5pt;color:#64748b;font-style:italic;">Sin descripción adicional.</p>`;
+        const headerTitle = `#${num} — ${isPhoto ? `Evidencia Fotográfica #${photoCount}` : 'Nota de Campo'}`;
 
-        return `
-          <table width="100%" cellspacing="0" cellpadding="10" style="border:1pt solid #cbd5e1;border-collapse:collapse;margin-bottom:14pt;page-break-inside:avoid;">
-            <tr style="background:#f1f5f9;">
-              <td style="border-bottom:1pt solid #cbd5e1;font-size:10.5pt;font-weight:bold;color:#0f172a;">
-                #${num} — ${isPhoto ? `Evidencia Fotográfica #${photoCount}` : 'Nota de Campo'}
-              </td>
-              <td align="right" style="border-bottom:1pt solid #cbd5e1;font-size:9.5pt;color:#475569;">
-                Hora: ${escapeHtml(item.timeStr)}
-              </td>
-            </tr>
-            <tr>
-              <td colspan="2" style="background:#ffffff;">
-                ${metaLine}
-                ${imgHtml}
-                ${textHtml}
-              </td>
-            </tr>
-          </table>
-        `;
-      }).join('');
+        bodyBlocks.push(`
+          <w:tbl>
+            <w:tblPr>
+              <w:tblW w:w="9360" w:type="dxa"/>
+              <w:tblBorders>
+                <w:top w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:left w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:bottom w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:right w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+                <w:insideH w:val="single" w:sz="6" w:space="0" w:color="CBD5E1"/>
+              </w:tblBorders>
+              <w:tblCellMar>
+                <w:top w:w="120" w:type="dxa"/><w:left w:w="160" w:type="dxa"/>
+                <w:bottom w:w="120" w:type="dxa"/><w:right w:w="160" w:type="dxa"/>
+              </w:tblCellMar>
+            </w:tblPr>
+            <w:tr>
+              <w:trPr><w:cantSplit/></w:trPr>
+              <w:tc>
+                <w:tcPr><w:tcW w:w="6860" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/></w:tcPr>
+                ${buildDocxParagraphs(headerTitle, { bold: true, color: '0F172A', size: 21 })}
+              </w:tc>
+              <w:tc>
+                <w:tcPr><w:tcW w:w="2500" w:type="dxa"/><w:shd w:val="clear" w:color="auto" w:fill="F1F5F9"/></w:tcPr>
+                ${buildDocxParagraphs(`Hora: ${item.timeStr}`, { color: '475569', size: 19, align: 'right' })}
+              </w:tc>
+            </w:tr>
+            <w:tr>
+              <w:trPr><w:cantSplit/></w:trPr>
+              <w:tc>
+                <w:tcPr><w:tcW w:w="9360" w:type="dxa"/><w:gridSpan w:val="2"/></w:tcPr>
+                ${metaTagXml}
+                ${imageDrawingXml}
+                ${descXml}
+              </w:tc>
+            </w:tr>
+          </w:tbl>
+          <w:p/>
+        `);
+      });
 
-      const wordHtml = `
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-  <meta charset="utf-8" />
-  <title>${escapeHtml(siteTitle)}</title>
-  <!--[if gte mso 9]>
-  <xml>
-    <w:WordDocument>
-      <w:View>Print</w:View>
-      <w:Zoom>100</w:Zoom>
-      <w:DoNotOptimizeForBrowser/>
-    </w:WordDocument>
-  </xml>
-  <![endif]-->
-  <style>
-    @page { size: letter; margin: 2cm 1.8cm; }
-    body { font-family: Calibri, Arial, sans-serif; color: #0f172a; font-size: 11pt; }
-  </style>
-</head>
-<body>
-  <table width="100%" cellspacing="0" cellpadding="12" style="background:#0f172a;color:#ffffff;border-collapse:collapse;margin-bottom:16pt;">
-    <tr>
-      <td>
-        <div style="font-size:16pt;font-weight:bold;margin-bottom:4pt;">REPORTE DE VISITA EN CAMPO</div>
-        <div style="font-size:10pt;color:#cbd5e1;">Levantamiento Fotográfico y Hallazgos Técnicos</div>
-      </td>
-    </tr>
-  </table>
+      const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="jpg" ContentType="image/jpeg"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`;
 
-  <table width="100%" cellspacing="0" cellpadding="8" style="border:1pt solid #cbd5e1;border-collapse:collapse;margin-bottom:18pt;font-size:10pt;">
-    <tr>
-      <td width="30%" style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Sitio / Cliente:</td>
-      <td width="70%" style="border:1pt solid #cbd5e1;">${escapeHtml(siteTitle)}</td>
-    </tr>
-    <tr>
-      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Fecha de Visita:</td>
-      <td style="border:1pt solid #cbd5e1;">${escapeHtml(rep.dateStr)}</td>
-    </tr>
-    <tr>
-      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Responsable:</td>
-      <td style="border:1pt solid #cbd5e1;">${escapeHtml(author)}</td>
-    </tr>
-    ${targetEmail ? `
-    <tr>
-      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Correo Destino:</td>
-      <td style="border:1pt solid #cbd5e1;">${escapeHtml(targetEmail)}</td>
-    </tr>` : ''}
-    <tr>
-      <td style="background:#f8fafc;border:1pt solid #cbd5e1;font-weight:bold;">Resumen:</td>
-      <td style="border:1pt solid #cbd5e1;">${rep.items.length} registro(s) en orden cronológico (${photoCount} fotografía(s) anotada(s))</td>
-    </tr>
-  </table>
+      const rootRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
 
-  <h2 style="font-size:13pt;color:#1e3a8a;border-bottom:1.5pt solid #1e3a8a;padding-bottom:4pt;margin-bottom:12pt;">
-    Desarrollo Cronológico de Hallazgos
-  </h2>
+      const docRelsXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  ${relsXmlList.join('\n  ')}
+</Relationships>`;
 
-  ${rowsHtml}
-</body>
-</html>`;
+      const stylesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>
+        <w:sz w:val="22"/><w:szCs w:val="22"/>
+      </w:rPr>
+    </w:rPrDefault>
+  </w:docDefaults>
+</w:styles>`;
 
-      const blob = new Blob(['\ufeff', wordHtml], { type: 'application/msword;charset=utf-8' });
-      const file = new File([blob], filename, { type: 'application/msword' });
-      return { blob, file, filename, siteTitle, targetEmail, dateStr: rep.dateStr };
+      const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+            xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:body>
+    ${bodyBlocks.join('\n')}
+    <w:sectPr>
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1134" w:right="1020" w:bottom="1134" w:left="1020" w:header="720" w:footer="720" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+      const zipEntries = [
+        { name: '[Content_Types].xml', data: contentTypesXml },
+        { name: '_rels/.rels', data: rootRelsXml },
+        { name: 'word/_rels/document.xml.rels', data: docRelsXml },
+        { name: 'word/styles.xml', data: stylesXml },
+        { name: 'word/document.xml', data: documentXml },
+        ...mediaEntries
+      ];
+
+      const blob = createZipArchive(zipEntries);
+      const docxFile = new File([blob], filename, { type: DOCX_MIME });
+      return {
+        blob,
+        docxFile,
+        filename,
+        siteTitle,
+        targetEmail,
+        dateStr: rep.dateStr,
+        author,
+        itemCount: rep.items.length,
+        photoCount: totalPhotos
+      };
     }
 
-    async function generateAndShareWord(rep) {
+    async function copyTextSilently(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return;
+        }
+      } catch (e) {}
+
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) {}
+    }
+
+    async function shareDocxReport(rep) {
       if (!rep || rep.items.length === 0) {
         showToast('Agrega al menos una foto o nota antes de generar el Word');
         return;
@@ -2761,30 +3058,52 @@
       lastGeneratedDoc = docData;
 
       const subject = `Reporte de Visita en Campo: ${docData.siteTitle} (${docData.dateStr})`;
-      const textBody = [
-        `Adjunto el reporte de visita en campo en formato Word (.doc) con las fotografías anotadas.`,
+      const summaryText = [
+        `Reporte de Visita en Campo`,
         `Sitio / Cliente: ${docData.siteTitle}`,
         `Fecha: ${docData.dateStr}`,
-        docData.targetEmail ? `Destinatario: ${docData.targetEmail}` : ''
+        `Responsable: ${docData.author}`,
+        docData.targetEmail ? `Correo Destino: ${docData.targetEmail}` : '',
+        `Detalle: ${docData.itemCount} registro(s) (${docData.photoCount} foto(s) anotada(s))`,
+        `Archivo adjunto: ${docData.filename}`
       ].filter(Boolean).join('\n');
 
-      // Intentar compartir el archivo .doc directamente vía menú nativo (Gmail, Outlook, WhatsApp, etc.)
-      if (navigator.canShare && navigator.canShare({ files: [docData.file] })) {
+      // 1. Copiar silenciosamente el resumen al portapapeles para pegarlo con un toque si hace falta
+      await copyTextSilently(summaryText);
+
+      // 2. Intentar compartir el archivo .docx mediante Web Share API sin text largo (evita bloqueo en Gmail Android)
+      const canShareFiles = typeof navigator.canShare === 'function' && navigator.canShare({ files: [docData.docxFile] });
+      if (canShareFiles && typeof navigator.share === 'function') {
         try {
           await navigator.share({
-            title: subject,
-            text: textBody,
-            files: [docData.file]
+            files: [docData.docxFile],
+            title: subject
           });
           return;
         } catch (err) {
-          if (err.name === 'AbortError') return;
+          if (err && err.name === 'AbortError') return;
+          // Reintento enviando únicamente el arreglo de archivos
+          try {
+            await navigator.share({
+              files: [docData.docxFile]
+            });
+            return;
+          } catch (err2) {
+            if (err2 && err2.name === 'AbortError') return;
+          }
         }
       }
 
-      // Respaldo automático si el navegador no soporta compartir archivos .doc directamente
+      // 3. Respaldo en PC / WebView sin soporte de archivos compartidos: descarga + aviso + mailto prellenado
       downloadWordBlob(docData);
+      document.getElementById('wordFallbackMessage').textContent =
+        `Archivo ${docData.filename} guardado en Descargas. Adjúntalo con el ícono del clip en tu correo (resumen copiado al portapapeles).`;
       document.getElementById('wordFallbackModal').classList.add('open');
+
+      setTimeout(() => {
+        const mailtoUrl = `mailto:${encodeURIComponent(docData.targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summaryText)}`;
+        window.location.href = mailtoUrl;
+      }, 450);
     }
 
     function downloadWordBlob(docData) {
@@ -2798,7 +3117,7 @@
     }
 
     document.getElementById('btnGenerateWord').addEventListener('click', () => {
-      generateAndShareWord(reportState);
+      shareDocxReport(reportState);
     });
 
     document.getElementById('btnFallbackClose').addEventListener('click', () => {
@@ -2811,8 +3130,15 @@
 
     document.getElementById('btnFallbackMailto').addEventListener('click', () => {
       if (!lastGeneratedDoc) return;
-      const subject = `Reporte de Visita: ${lastGeneratedDoc.siteTitle} (${lastGeneratedDoc.dateStr})`;
-      const body = `Hola,\n\nAdjunto el documento Word (${lastGeneratedDoc.filename}) correspondiente al levantamiento realizado en ${lastGeneratedDoc.siteTitle} el ${lastGeneratedDoc.dateStr}.\n\nSaludos.`;
+      const subject = `Reporte de Visita en Campo: ${lastGeneratedDoc.siteTitle} (${lastGeneratedDoc.dateStr})`;
+      const body = [
+        `Reporte de Visita en Campo`,
+        `Sitio / Cliente: ${lastGeneratedDoc.siteTitle}`,
+        `Fecha: ${lastGeneratedDoc.dateStr}`,
+        `Responsable: ${lastGeneratedDoc.author}`,
+        `Detalle: ${lastGeneratedDoc.itemCount} registro(s) (${lastGeneratedDoc.photoCount} foto(s) anotada(s))`,
+        `Archivo adjunto: ${lastGeneratedDoc.filename}`
+      ].join('\n');
       window.location.href = `mailto:${encodeURIComponent(lastGeneratedDoc.targetEmail)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
 
