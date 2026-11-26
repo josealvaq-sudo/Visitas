@@ -493,18 +493,30 @@
 
     input[type="text"],
     input[type="email"],
+    input[type="date"],
     select,
     textarea {
       width: 100%;
-      padding: 12px 13px;
+      min-height: 44px;
+      padding: 11px 13px;
       border: 2px solid var(--border);
       border-radius: 12px;
       font-size: 0.98rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text);
       background: #f8fafc;
       font-family: inherit;
       transition: border-color 0.15s, background 0.15s;
+    }
+
+    input[type="date"] {
+      display: block;
+      -webkit-appearance: none;
+      appearance: none;
+      background-color: #eff6ff;
+      border-color: #bfdbfe;
+      color: #0f172a;
+      font-weight: 700;
     }
 
     input:focus,
@@ -538,16 +550,31 @@
     /* Botones principales de captura en campo */
     .capture-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-bottom: 14px;
+      position: relative;
+    }
+
+    .file-input-accessible {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+      opacity: 0;
+      pointer-events: none;
     }
 
     .btn-capture {
       border: none;
       border-radius: 16px;
-      padding: 16px 12px;
-      font-size: 0.94rem;
+      padding: 14px 8px;
+      font-size: 0.84rem;
       font-weight: 800;
       color: #ffffff;
       cursor: pointer;
@@ -555,11 +582,13 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 7px;
       text-align: center;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
       transition: transform 0.1s;
       min-height: 92px;
+      margin-bottom: 0;
+      user-select: none;
     }
 
     .btn-capture:active {
@@ -568,6 +597,10 @@
 
     .btn-photo {
       background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    }
+
+    .btn-gallery {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
     }
 
     .btn-note {
@@ -1367,7 +1400,11 @@
               </svg>
               Datos del Reporte
             </h2>
-            <span class="date-pill" id="reportDateDisplay">--/--/----</span>
+          </div>
+
+          <div class="field">
+            <label for="inputReportDate">Fecha de la visita</label>
+            <input type="date" id="inputReportDate" />
           </div>
 
           <div class="field">
@@ -1390,21 +1427,31 @@
         </section>
 
         <section class="capture-grid">
-          <button type="button" class="btn-capture btn-photo" id="btnTriggerCamera">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <label for="inputCamera" class="btn-capture btn-photo" role="button" tabindex="0">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
               <circle cx="12" cy="13" r="4"/>
             </svg>
-            <span>Tomar / Subir Foto</span>
-          </button>
-          <input type="file" id="cameraInput" accept="image/*" capture="environment" class="hidden" />
+            <span>Tomar Foto</span>
+          </label>
+          <input type="file" id="inputCamera" accept="image/*" capture="environment" class="file-input-accessible" />
+
+          <label for="inputGallery" class="btn-capture btn-gallery" role="button" tabindex="0">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <polyline points="21 15 16 10 5 21"/>
+            </svg>
+            <span>Galería</span>
+          </label>
+          <input type="file" id="inputGallery" accept="image/*" class="file-input-accessible" />
 
           <button type="button" class="btn-capture btn-note" id="btnAddTextNote">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
               <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
             </svg>
-            <span>Agregar Nota de Texto</span>
+            <span>Nota Texto</span>
           </button>
         </section>
       </div>
@@ -1543,24 +1590,26 @@
             <button type="button" class="req-chip-btn" data-req="Requiere punto eléctrico">Punto eléctrico</button>
             <button type="button" class="req-chip-btn" data-req="Altura > 3.5m">Altura &gt; 3.5m</button>
           </div>
+        </div>
 
-  <!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
-  <div class="modal-backdrop" id="wordFallbackModal">
-    <div class="modal-card">
-      <h3>Archivo Word (.docx) Guardado</h3>
-      <p id="wordFallbackMessage" style="margin:0 0 12px;color:#334155;font-size:0.92rem;line-height:1.45;">
-        Archivo guardado en Descargas. Adjúntalo con el ícono del clip en tu correo.
-      </p>
-      <div style="display:flex;flex-direction:column;gap:9px;">
-        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          Volver a descargar (.docx)
-        </button>
-        <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-          Abrir App de Correo (mailto)
-        </button>
-        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
-          Cerrar
-        </button>
+        <div style="display:flex;flex-direction:column;gap:9px;">
+          <!-- Pie de foto con dictado por voz -->
+          <div class="voice-input-group">
+            <input type="text" id="photoCaptionInput" placeholder="Nota o descripción de esta foto..." />
+            <button type="button" class="btn-mic" id="btnMicPhoto" title="Dictar por voz">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="btn-save-photo" id="btnEditorSave">
+            ✓ Guardar Foto en Reporte
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -1626,33 +1675,33 @@
       <p id="confirmModalMessage" style="margin:0;color:#475569;font-size:0.94rem;"></p>
       <div class="modal-actions">
         <button type="button" class="btn-modal-cancel" id="btnConfirmCancel">Cancelar</button>
-      <button type="button" class="btn-modal-danger" id="btnConfirmOk">Confirmar</button>
+        <button type="button" class="btn-modal-danger" id="btnConfirmOk">Confirmar</button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
-<div class="modal-backdrop" id="wordFallbackModal">
-  <div class="modal-card">
-    <h3>Archivo Word (.docx) Generado</h3>
-    <p style="margin:0 0 12px;color:#475569;font-size:0.9rem;">
-      El documento Word (.docx) con todas tus fotografías incrustadas está listo. Puedes descargarlo o abrir tu correo:
-    </p>
-    <div style="display:flex;flex-direction:column;gap:9px;">
-      <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-        1. Descargar Archivo Word (.docx)
-      </button>
-      <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
-        2. Abrir App de Correo (mailto)
-      </button>
-      <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
-        Cerrar
-      </button>
+  <!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
+  <div class="modal-backdrop" id="wordFallbackModal">
+    <div class="modal-card">
+      <h3>Archivo Word (.docx) Guardado</h3>
+      <p id="wordFallbackMessage" style="margin:0 0 12px;color:#334155;font-size:0.92rem;line-height:1.45;">
+        Archivo guardado en Descargas. Adjúntalo con el ícono del clip en tu correo.
+      </p>
+      <div style="display:flex;flex-direction:column;gap:9px;">
+        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+          Volver a descargar (.docx)
+        </button>
+        <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+          Abrir App de Correo (mailto)
+        </button>
+        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
+          Cerrar
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<!-- Modal: Instrucciones de instalación manual -->
+  <!-- Modal: Instrucciones de instalación manual -->
   <div class="modal-backdrop" id="installHelpModal">
     <div class="modal-card">
       <h3>Instalar "Reporte Campo"</h3>
@@ -1696,6 +1745,7 @@
       id: 'rep_' + Date.now(),
       siteTitle: '',
       author: '',
+      dateIso: getLocalISODate(new Date()),
       dateStr: formatFullDate(new Date()),
       items: [] // { id, type: 'photo'|'note', timestamp, timeStr, system, reqs[], text, baseImage?, finalImage? }
     };
@@ -1827,15 +1877,25 @@
     setupVoiceDictation('btnMicPhoto', 'photoCaptionInput');
     setupVoiceDictation('btnMicNote', 'noteModalTextarea');
 
-    /* ===================================================================== */
-    /* UTILIDADES GENERALES                                                  */
-    /* ===================================================================== */
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.remove('show'), 2800);
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function getLocalISODate(d = new Date()) {
+      const year = d.getFullYear();
+      const month = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function isoToDisplayDate(isoStr) {
+      if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) return formatFullDate(new Date());
+      const [y, m, d] = isoStr.split('-');
+      return `${d}/${m}/${y}`;
     }
 
     function formatFullDate(d) {
@@ -1927,6 +1987,11 @@
         } catch (e) {}
       }
 
+      if (!reportState.dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(reportState.dateIso)) {
+        reportState.dateIso = getLocalISODate(new Date());
+      }
+      reportState.dateStr = isoToDisplayDate(reportState.dateIso);
+
       const savedHist = localStorage.getItem(KEYS.HISTORY);
       if (savedHist) {
         try {
@@ -1935,7 +2000,7 @@
         } catch (e) {}
       }
 
-      document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+      document.getElementById('inputReportDate').value = reportState.dateIso;
       document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
       document.getElementById('inputAuthor').value = reportState.author || savedAuthor;
       updateHistoryBadge();
@@ -1988,6 +2053,14 @@
       btnToggleEditEmail.classList.add('hidden');
     });
 
+    document.getElementById('inputReportDate').addEventListener('change', (e) => {
+      const val = e.target.value || getLocalISODate(new Date());
+      e.target.value = val;
+      reportState.dateIso = val;
+      reportState.dateStr = isoToDisplayDate(val);
+      saveReportToStorage();
+    });
+
     document.getElementById('inputSiteTitle').addEventListener('input', (e) => {
       reportState.siteTitle = e.target.value;
       saveReportToStorage();
@@ -2001,8 +2074,11 @@
 
     document.getElementById('btnNewReport').addEventListener('click', () => {
       if (reportState.items.length === 0 && !reportState.siteTitle.trim()) {
-        reportState.dateStr = formatFullDate(new Date());
-        document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+        const todayIso = getLocalISODate(new Date());
+        reportState.dateIso = todayIso;
+        reportState.dateStr = isoToDisplayDate(todayIso);
+        document.getElementById('inputReportDate').value = todayIso;
+        saveReportToStorage();
         showToast('Reporte listo');
         return;
       }
@@ -2018,15 +2094,17 @@
 
     function resetCurrentReport() {
       const author = localStorage.getItem(KEYS.AUTHOR) || document.getElementById('inputAuthor').value.trim();
+      const todayIso = getLocalISODate(new Date());
       reportState = {
         id: 'rep_' + Date.now(),
         siteTitle: '',
         author,
-        dateStr: formatFullDate(new Date()),
+        dateIso: todayIso,
+        dateStr: isoToDisplayDate(todayIso),
         items: []
       };
       document.getElementById('inputSiteTitle').value = '';
-      document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+      document.getElementById('inputReportDate').value = todayIso;
       saveReportToStorage();
       renderTimeline();
     }
@@ -2148,45 +2226,72 @@
     /* ===================================================================== */
     /* CAPTURA DE FOTO Y EDITOR TÁCTIL LIMPIO                                */
     /* ===================================================================== */
-    const cameraInput = document.getElementById('cameraInput');
+    const inputCamera = document.getElementById('inputCamera');
+    const inputGallery = document.getElementById('inputGallery');
     const photoEditorModal = document.getElementById('photoEditorModal');
     const drawCanvas = document.getElementById('drawCanvas');
     const ctx = drawCanvas.getContext('2d');
 
-    document.getElementById('btnTriggerCamera').addEventListener('click', () => {
-      cameraInput.value = '';
-      cameraInput.click();
-    });
-
-    cameraInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
+    function handleImageFileSelection(e) {
+      const file = e.target && e.target.files ? e.target.files[0] : null;
+      // Limpiar inmediatamente el valor del input para permitir tomar múltiples fotos seguidas
+      if (e.target) e.target.value = '';
       if (!file) return;
 
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          const maxDim = 1024;
-          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
-          const offscreen = document.createElement('canvas');
-          offscreen.width = Math.round(img.width * scale);
-          offscreen.height = Math.round(img.height * scale);
-          offscreen.getContext('2d').drawImage(img, 0, 0, offscreen.width, offscreen.height);
-
-          const resizedDataUrl = offscreen.toDataURL('image/jpeg', 0.84);
-          const cleanImg = new Image();
-          cleanImg.onload = () => {
-            openPhotoEditor(cleanImg, null, '', '', []);
-          };
-          cleanImg.src = resizedDataUrl;
+      try {
+        const reader = new FileReader();
+        reader.onerror = () => {
+          showToast('No se pudo leer la imagen seleccionada. Intenta de nuevo.');
         };
-        img.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
+        reader.onload = (ev) => {
+          try {
+            const img = new Image();
+            img.onerror = () => {
+              showToast('Formato de imagen no compatible o archivo dañado.');
+            };
+            img.onload = () => {
+              try {
+                const maxDim = 1024;
+                const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+                const offscreen = document.createElement('canvas');
+                offscreen.width = Math.max(1, Math.round(img.width * scale));
+                offscreen.height = Math.max(1, Math.round(img.height * scale));
+                const offCtx = offscreen.getContext('2d');
+                if (!offCtx) {
+                  showToast('Error al inicializar el lienzo de imagen.');
+                  return;
+                }
+                offCtx.drawImage(img, 0, 0, offscreen.width, offscreen.height);
 
-    function openPhotoEditor(imgObj, existingItemId = null, existingCaption = '', existingSystem = '', existingReqs = []) {
-      editorState.editingItemId = existingItemId;
+                const resizedDataUrl = offscreen.toDataURL('image/jpeg', 0.84);
+                const cleanImg = new Image();
+                cleanImg.onerror = () => {
+                  showToast('No se pudo procesar la fotografía.');
+                };
+                cleanImg.onload = () => {
+                  openPhotoEditor(cleanImg, null, '', '', []);
+                };
+                cleanImg.src = resizedDataUrl;
+              } catch (resizeErr) {
+                showToast('La imagen es demasiado pesada para procesarla en memoria.');
+              }
+            };
+            img.src = ev.target.result;
+          } catch (imgErr) {
+            showToast('Error inesperado al cargar la fotografía.');
+          }
+        };
+        reader.readAsDataURL(file);
+      } catch (readErr) {
+        showToast('No se pudo acceder al archivo de imagen.');
+      }
+    }
+
+    inputCamera.addEventListener('change', handleImageFileSelection);
+    inputGallery.addEventListener('change', handleImageFileSelection);
+
+    function openPhotoEditor(imgObj, editingItemId, caption, system, reqs) {
+      editorState.editingItemId = editingItemId;
       editorState.baseImgObj = imgObj;
       editorState.strokes = [];
       editorState.currentStroke = null;
@@ -2195,9 +2300,9 @@
       drawCanvas.width = imgObj.width;
       drawCanvas.height = imgObj.height;
 
-      document.getElementById('photoCaptionInput').value = existingCaption;
-      document.getElementById('photoSystemSelect').value = existingSystem;
-      setSelectedReqs('photoReqChips', existingReqs);
+      document.getElementById('photoCaptionInput').value = caption || '';
+      document.getElementById('photoSystemSelect').value = system || '';
+      setSelectedReqs('photoReqChips', reqs || []);
 
       photoEditorModal.classList.add('open');
       redrawCanvas();
@@ -2599,7 +2704,11 @@
       const rep = historyList[idx];
       if (!rep) return;
       reportState = JSON.parse(JSON.stringify(rep));
-      document.getElementById('reportDateDisplay').textContent = reportState.dateStr;
+      if (!reportState.dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(reportState.dateIso)) {
+        reportState.dateIso = getLocalISODate(new Date());
+      }
+      reportState.dateStr = isoToDisplayDate(reportState.dateIso);
+      document.getElementById('inputReportDate').value = reportState.dateIso;
       document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
       document.getElementById('inputAuthor').value = reportState.author || '';
       saveReportToStorage();
