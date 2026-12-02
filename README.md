@@ -5,6 +5,8 @@
 ![Export](https://img.shields.io/badge/Exportación-Word%20(.docx)-2563eb?style=for-the-badge&logo=microsoftword&logoColor=white)
 ![Offline Ready](https://img.shields.io/badge/Almacenamiento-LocalStorage-0f172a?style=for-the-badge)
 
+[![Abrir Aplicación Web](https://img.shields.io/badge/🚀_ABRIR_APLICACIÓN_EN_VIVO-2563eb?style=for-the-badge)](https://josealvaq-sudo.github.io/Visitas/)
+
 Aplicación web progresiva (**PWA**) de archivo único diseñada para realizar **levantamientos fotográficos y técnicos en campo** desde el teléfono, tablet o computadora, permitiendo anotar fotografías al instante, dictar observaciones por voz y generar un informe profesional en formato **Microsoft Word (`.docx`)** con un solo toque.
 
 ---
@@ -21,6 +23,8 @@ Aplicación web progresiva (**PWA**) de archivo único diseñada para realizar *
 ---
 
 ## 🚀 Cómo Usar la Aplicación
+
+Accede directamente desde cualquier navegador en: **[https://josealvaq-sudo.github.io/Visitas/](https://josealvaq-sudo.github.io/Visitas/)**
 
 ### 1️⃣ Configuración Inicial del Reporte
 En el panel **Datos del Reporte**:
@@ -68,14 +72,14 @@ Cuando finalices el recorrido, utiliza la barra inferior fija:
 
 Puedes instalar **Reporte Campo** en la pantalla de inicio de tu teléfono o tablet para usarla a pantalla completa y sin depender de conexión a internet:
 
-* **Android (Google Chrome / Brave):** Toca el botón **Instalar App** en la esquina superior derecha, o abre el menú del navegador (`⋮`) → **Instalar aplicación**.
-* **iPhone / iPad (Safari):** Toca el botón **Compartir** (`□↑`) → **Agregar a la pantalla principal**.
+* **Android (Google Chrome / Brave):** Entra a [https://josealvaq-sudo.github.io/Visitas/](https://josealvaq-sudo.github.io/Visitas/) y toca el botón **Instalar App** en la esquina superior derecha, o abre el menú del navegador (`⋮`) → **Instalar aplicación**.
+* **iPhone / iPad (Safari):** Entra al enlace, toca el botón **Compartir** (`□↑`) → **Agregar a la pantalla principal**.
 
 ---
 
-## 🛠️ Despliegue
+## 🛠️ Arquitectura y Despliegue
 
 Al estar desarrollada en un **único archivo HTML autónomo** (con generación dinámica de íconos Canvas y manifiesto PWA integrado), no requiere compilación ni backend:
 
-1. Sube el archivo `index.html` a cualquier alojamiento estático (**GitHub Pages**, Netlify, Vercel o servidor local).
-2. Accede mediante **HTTPS** (necesario para habilitar la cámara, el micrófono y la instalación PWA).
+1. Alojada directamente en **GitHub Pages** bajo HTTPS (requerido para habilitar la cámara, el micrófono y la instalación PWA).
+2. Toda la información y fotografías procesadas permanecen localmente en el dispositivo del usuario (`localStorage`).
