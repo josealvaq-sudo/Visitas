@@ -1,4 +1,3 @@
-```markdown
 # Reporte de Visita en Campo (PWA Offline)
 
 Aplicación web progresiva (PWA) diseñada para levantamientos técnicos y visitas en campo desde teléfonos y tablets (**Android e iOS**), con soporte completo para trabajar **sin conexión a internet** y generar documentos nativos de **Microsoft Word (`.docx`)** directamente en el dispositivo.
@@ -50,4 +49,3 @@ Aplicación web progresiva (PWA) diseñada para levantamientos técnicos y visit
   - Soporte de áreas seguras (`viewport-fit=cover`, `env(safe-area-inset-*)`) y prevención de zoom en inputs (`16px`).
 - **v1.0:**
   - Versión inicial con captura fotográfica, editor táctil sobre Canvas, dictado por voz, historial en `localStorage` y generador nativo de `.docx`.
-```
