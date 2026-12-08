@@ -1,6 +1,3 @@
-
-## 3. Archivo de Documentación (`README.md`)
-
 ```markdown
 # Reporte de Visita en Campo (PWA Offline)
 
