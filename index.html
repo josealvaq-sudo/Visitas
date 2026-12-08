@@ -1,8 +1,11 @@
+## 2. Código Completo (`index.html`)
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0f172a" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -10,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="Reporte Campo" />
   <title>Reporte de Visita en Campo</title>
 
-  <!-- Generación dinámica de ícono PWA (Plano arquitectónico azul/blanco con lápiz técnico) -->
+  <!-- Generación dinámica de ícono PWA (Plano arquitectónico azul/blanco con lápiz técnico) y Manifest -->
   <script>
     (function setupPWA() {
       function createBlueprintIcon(size) {
@@ -18,6 +21,23 @@
         c.width = size;
         c.height = size;
         const ctx = c.getContext('2d');
+
+        if (!ctx.roundRect) {
+          ctx.roundRect = function (x, y, w, h, r) {
+            const rad = Array.isArray(r) ? r[0] : (r || 0);
+            this.beginPath();
+            this.moveTo(x + rad, y);
+            this.lineTo(x + w - rad, y);
+            this.quadraticCurveTo(x + w, y, x + w, y + rad);
+            this.lineTo(x + w, y + h - rad);
+            this.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+            this.lineTo(x + rad, y + h);
+            this.quadraticCurveTo(x, y + h, x, y + h - rad);
+            this.lineTo(x, y + rad);
+            this.quadraticCurveTo(x, y, x + rad, y);
+            this.closePath();
+          };
+        }
 
         // Fondo azul blueprint profundo
         const bgGrad = ctx.createLinearGradient(0, 0, size, size);
@@ -206,21 +226,29 @@
         favLink.href = icon192;
         document.head.appendChild(favLink);
 
+        const pageUrl = window.location.href.split('#')[0].split('?')[0];
+        const scopeUrl = pageUrl.startsWith('http') ? new URL('./', pageUrl).href : './';
+        const startUrl = pageUrl.startsWith('http') ? pageUrl : './';
+
         const manifest = {
+          id: scopeUrl,
           name: 'Reporte de Visita en Campo',
           short_name: 'Reporte Campo',
-          description: 'Levantamiento fotográfico en campo con anotaciones y generación de reportes Word.',
-          start_url: './',
-          scope: './',
+          description: 'Levantamiento fotográfico en campo offline con anotaciones y generación de reportes Word (.docx).',
+          start_url: startUrl,
+          scope: scopeUrl,
           display: 'standalone',
           orientation: 'any',
           background_color: '#f1f5f9',
           theme_color: '#0f172a',
+          prefer_related_applications: false,
           icons: [
-            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any' },
+            { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'maskable' }
           ]
         };
+
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
         const mLink = document.createElement('link');
         mLink.rel = 'manifest';
@@ -256,7 +284,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg);
       color: var(--text);
-      padding-bottom: 108px;
+      padding-bottom: calc(112px + env(safe-area-inset-bottom));
       line-height: 1.4;
       overflow-x: hidden;
     }
@@ -267,7 +295,7 @@
     header {
       background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
       color: #ffffff;
-      padding: 14px 16px 16px;
+      padding: calc(14px + env(safe-area-inset-top)) 16px 16px;
       border-bottom-left-radius: 22px;
       border-bottom-right-radius: 22px;
       box-shadow: 0 4px 16px rgba(15, 23, 42, 0.25);
@@ -288,12 +316,13 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
+      min-width: 0;
     }
 
     .brand-badge {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
       border-radius: 13px;
       background: rgba(255, 255, 255, 0.14);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -305,16 +334,54 @@
 
     .brand h1 {
       margin: 0;
-      font-size: 1.06rem;
+      font-size: 1.02rem;
       font-weight: 800;
       letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .brand p {
+    .brand-sub {
       margin: 2px 0 0;
-      font-size: 0.76rem;
+      font-size: 0.74rem;
       color: #cbd5e1;
-      font-weight: 500;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .net-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(16, 185, 129, 0.22);
+      color: #a7f3d0;
+    }
+
+    .net-pill.offline {
+      background: rgba(245, 158, 11, 0.28);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.5);
+    }
+
+    .net-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34d399;
+    }
+
+    .net-pill.offline .net-dot {
+      background: #fbbf24;
     }
 
     .header-actions {
@@ -329,13 +396,14 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.35);
       border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 0.78rem;
+      padding: 8px 10px;
+      min-height: 40px;
+      font-size: 0.76rem;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       box-shadow: 0 3px 10px rgba(217, 119, 6, 0.35);
     }
 
@@ -344,13 +412,20 @@
       color: #ffffff;
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 0.78rem;
+      padding: 8px 10px;
+      min-height: 40px;
+      font-size: 0.76rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
+    }
+
+    @media (max-width: 420px) {
+      .btn-header-install span {
+        display: none;
+      }
     }
 
     /* ===================================================================== */
@@ -360,6 +435,11 @@
       max-width: 1120px;
       margin: 12px auto 0;
       padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .tabs-pill {
@@ -369,6 +449,7 @@
       padding: 4px;
       border-radius: 14px;
       gap: 4px;
+      flex: 1;
       max-width: 440px;
     }
 
@@ -378,7 +459,8 @@
       color: #475569;
       font-weight: 800;
       font-size: 0.85rem;
-      padding: 10px 12px;
+      min-height: 42px;
+      padding: 8px 12px;
       border-radius: 11px;
       cursor: pointer;
       display: flex;
@@ -392,6 +474,21 @@
       background: #ffffff;
       color: #0f172a;
       box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-backup-pill {
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      font-weight: 700;
+      font-size: 0.8rem;
+      min-height: 42px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     /* ===================================================================== */
@@ -418,7 +515,7 @@
 
       .sidebar-panel {
         position: sticky;
-        top: 86px;
+        top: calc(88px + env(safe-area-inset-top));
       }
     }
 
@@ -498,10 +595,10 @@
     textarea {
       width: 100%;
       min-height: 44px;
-      padding: 11px 13px;
+      padding: 10px 13px;
       border: 2px solid var(--border);
       border-radius: 12px;
-      font-size: 0.98rem;
+      font-size: 16px;
       font-weight: 600;
       color: var(--text);
       background: #f8fafc;
@@ -535,6 +632,7 @@
     }
 
     .btn-inline {
+      min-height: 44px;
       padding: 0 14px;
       border-radius: 12px;
       border: 2px solid var(--border);
@@ -728,7 +826,8 @@
       background: #f8fafc;
       color: #1e293b;
       border-radius: 10px;
-      padding: 7px 10px;
+      min-height: 36px;
+      padding: 6px 10px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -840,6 +939,14 @@
       gap: 7px;
     }
 
+    .app-footer {
+      text-align: center;
+      font-size: 0.74rem;
+      color: #64748b;
+      padding: 18px 14px 6px;
+      font-weight: 600;
+    }
+
     /* ===================================================================== */
     /* BARRA INFERIOR FIJA DE GENERACIÓN WORD                                */
     /* ===================================================================== */
@@ -874,8 +981,9 @@
       color: #ffffff;
       border: none;
       border-radius: 14px;
-      padding: 14px 16px;
-      font-size: 0.98rem;
+      min-height: 48px;
+      padding: 12px 16px;
+      font-size: 0.96rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -894,6 +1002,7 @@
       color: #0f172a;
       border: 2px solid #cbd5e1;
       border-radius: 14px;
+      min-height: 48px;
       padding: 0 14px;
       font-size: 0.82rem;
       font-weight: 800;
@@ -928,7 +1037,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 10px;
       background: #0f172a;
       border-bottom: 1px solid #1e293b;
       gap: 8px;
@@ -945,7 +1054,8 @@
       background: #1e293b;
       color: #ffffff;
       border-radius: 10px;
-      padding: 9px 12px;
+      min-height: 40px;
+      padding: 8px 12px;
       font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
@@ -1018,7 +1128,6 @@
       }
     }
 
-    /* Herramientas de dibujo limpio (4 herramientas) */
     .tools-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1031,6 +1140,7 @@
       color: #cbd5e1;
       border-radius: 11px;
       padding: 8px 4px;
+      min-height: 44px;
       font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
@@ -1081,8 +1191,8 @@
     }
 
     .size-btn {
-      width: 32px;
-      height: 30px;
+      width: 34px;
+      height: 32px;
       border-radius: 9px;
       border: 1.5px solid #334155;
       background: #1e293b;
@@ -1098,13 +1208,12 @@
       background: #0284c7;
     }
 
-    /* Etiquetas rápidas en el editor */
     .dark-select {
       background: #1e293b !important;
       border: 1.5px solid #334155 !important;
       color: #ffffff !important;
       padding: 9px 11px !important;
-      font-size: 0.86rem !important;
+      font-size: 16px !important;
       border-radius: 10px !important;
     }
 
@@ -1119,8 +1228,8 @@
       border: 1px solid #334155;
       color: #cbd5e1;
       border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.72rem;
+      padding: 6px 9px;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -1131,7 +1240,6 @@
       color: #ffffff;
     }
 
-    /* Campo de nota + micrófono en el editor */
     .voice-input-group {
       display: flex;
       gap: 6px;
@@ -1143,7 +1251,7 @@
       border: 1.5px solid #334155;
       color: #ffffff;
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 16px;
       border-radius: 11px;
     }
 
@@ -1152,7 +1260,8 @@
     }
 
     .btn-mic {
-      width: 44px;
+      width: 46px;
+      min-height: 44px;
       border-radius: 11px;
       border: 1.5px solid #334155;
       background: #1e293b;
@@ -1168,7 +1277,7 @@
       background: #eff6ff;
       border-color: #bfdbfe;
       color: #1d4ed8;
-      width: 46px;
+      width: 48px;
     }
 
     .btn-mic.listening {
@@ -1185,12 +1294,13 @@
 
     .btn-save-photo {
       width: 100%;
+      min-height: 48px;
       background: #10b981;
       color: #064e3b;
       border: none;
       border-radius: 12px;
       padding: 13px 16px;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -1249,7 +1359,8 @@
 
     .modal-actions button {
       flex: 1;
-      padding: 13px;
+      min-height: 46px;
+      padding: 12px;
       border-radius: 12px;
       font-size: 0.94rem;
       font-weight: 700;
@@ -1305,9 +1416,21 @@
       flex-shrink: 0;
     }
 
+    .status-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .toast {
       position: fixed;
-      top: 84px;
+      top: calc(82px + env(safe-area-inset-top));
       left: 50%;
       transform: translateX(-50%) translateY(-12px);
       background: #0f172a;
@@ -1315,14 +1438,15 @@
       border: 1px solid #334155;
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.2s, transform 0.2s;
       z-index: 200;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      white-space: nowrap;
+      max-width: 90vw;
+      text-align: center;
     }
 
     .toast.show {
@@ -1342,16 +1466,22 @@
     <div class="header-row">
       <div class="brand">
         <div class="brand-badge" aria-hidden="true">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9l-6-6z"/>
             <path d="M14 3v6h6"/>
             <path d="M8 10h3M8 14h2"/>
             <path d="M13.5 19.5l5.8-5.8a1.4 1.4 0 0 1 2 2l-5.8 5.8-2.8.8.8-2.8z" fill="#fbbf24" stroke="#ffffff" stroke-width="1.6"/>
           </svg>
         </div>
-        <div>
+        <div style="min-width:0;">
           <h1>Reporte de Visita en Campo</h1>
-          <p>Inspección fotográfica y generación en Word</p>
+          <div class="brand-sub">
+            <span>Word offline</span>
+            <button type="button" class="net-pill" id="btnNetStatusPill" title="Ver estado offline y respaldos">
+              <span class="net-dot"></span>
+              <span id="netStatusLabel">En línea</span>
+            </button>
+          </div>
         </div>
       </div>
       <div class="header-actions">
@@ -1361,7 +1491,7 @@
             <polyline points="7 10 12 15 17 10"/>
             <line x1="12" y1="15" x2="12" y2="3"/>
           </svg>
-          <span>Instalar App</span>
+          <span>Instalar</span>
         </button>
         <button type="button" class="btn-header-reset" id="btnNewReport" title="Limpiar reporte actual">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
@@ -1380,16 +1510,24 @@
         <span>Reporte Actual</span>
       </button>
       <button type="button" class="tab-btn" id="tabBtnHistory">
-        <span>Historial Guardado</span>
+        <span>Historial</span>
         <span id="historyBadgeCount" style="background:#cbd5e1;color:#0f172a;padding:1px 7px;border-radius:999px;font-size:0.74rem;">0</span>
       </button>
     </div>
+    <button type="button" class="btn-backup-pill" id="btnOpenOfflineModal" title="Estado Offline y Respaldo JSON">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+        <polyline points="17 21 17 13 7 13 7 21"/>
+        <polyline points="7 3 7 8 15 8"/>
+      </svg>
+      <span>Offline / Respaldo</span>
+    </button>
   </div>
 
   <!-- VISTA 1: REPORTE ACTUAL -->
   <main id="viewCurrent">
     <div class="workspace-grid">
-      <!-- Columna izquierda (Sidebar fija en tablet): Datos + Botones de captura -->
+      <!-- Columna izquierda: Datos + Botones de captura -->
       <div class="sidebar-panel">
         <section class="card">
           <div class="section-header">
@@ -1466,6 +1604,10 @@
         <div class="timeline-list" id="timelineContainer"></div>
       </div>
     </div>
+
+    <div class="app-footer">
+      Reporte de Visita en Campo • v2.0 (PWA Offline + IndexedDB)
+    </div>
   </main>
 
   <!-- VISTA 2: HISTORIAL DE VISITAS GUARDADAS -->
@@ -1475,6 +1617,9 @@
       <span class="count-badge" id="historyTotalLabel">0 visitas</span>
     </div>
     <div class="history-grid" id="historyContainer"></div>
+    <div class="app-footer">
+      Reporte de Visita en Campo • v2.0 (PWA Offline + IndexedDB)
+    </div>
   </main>
 
   <!-- BARRA INFERIOR FIJA DE GENERACIÓN WORD Y ARCHIVO -->
@@ -1487,10 +1632,10 @@
           <line x1="16" y1="13" x2="8" y2="13"/>
           <line x1="16" y1="17" x2="8" y2="17"/>
         </svg>
-        <span>Generar y Enviar Word (.docx)</span>
+        <span>Generar Word (.docx)</span>
       </button>
 
-      <button type="button" class="btn-archive" id="btnArchiveCurrent" title="Guardar visita en historial e iniciar una nueva">
+      <button type="button" class="btn-archive" id="btnArchiveCurrent" title="Guardar visita en historial">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <polyline points="21 8 21 21 3 21 3 8"/>
           <rect x="1" y="3" width="22" height="5"/>
@@ -1526,7 +1671,6 @@
 
       <div class="editor-controls">
         <div style="display:flex;flex-direction:column;gap:9px;">
-          <!-- 4 herramientas de dibujo limpio -->
           <div class="tools-row" id="toolSelector">
             <button type="button" class="tool-btn active" data-tool="pen">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
@@ -1546,7 +1690,6 @@
             </button>
           </div>
 
-          <!-- Paleta de colores y grosores -->
           <div class="style-row">
             <div class="color-palette" id="colorPalette">
               <button type="button" class="color-dot active" data-color="#ef4444" style="background:#ef4444;" aria-label="Rojo"></button>
@@ -1569,7 +1712,6 @@
             </div>
           </div>
 
-          <!-- Especialidad rápida -->
           <div>
             <select id="photoSystemSelect" class="dark-select" aria-label="Especialidad">
               <option value="">Especialidad (Opcional)...</option>
@@ -1582,7 +1724,6 @@
             </select>
           </div>
 
-          <!-- Requerimientos rápidos -->
           <div class="req-chips" id="photoReqChips">
             <button type="button" class="req-chip-btn" data-req="Punto nuevo">Punto nuevo</button>
             <button type="button" class="req-chip-btn" data-req="Reemplazo">Reemplazo</button>
@@ -1593,7 +1734,6 @@
         </div>
 
         <div style="display:flex;flex-direction:column;gap:9px;">
-          <!-- Pie de foto con dictado por voz -->
           <div class="voice-input-group">
             <input type="text" id="photoCaptionInput" placeholder="Nota o descripción de esta foto..." />
             <button type="button" class="btn-mic" id="btnMicPhoto" title="Dictar por voz">
@@ -1617,7 +1757,6 @@
   <!-- ========================================================= -->
   <!-- MODALES AUXILIARES                                        -->
   <!-- ========================================================= -->
-  <!-- Modal: Nota de texto / Editar ficha de hallazgo con dictado por voz -->
   <div class="modal-backdrop" id="noteModal">
     <div class="modal-card">
       <h3 id="noteModalTitle">Agregar Nota de Texto</h3>
@@ -1680,7 +1819,7 @@
     </div>
   </div>
 
-  <!-- Modal: Respaldo si Web Share con archivo .docx no está disponible -->
+  <!-- Modal: Respaldo si Web Share con archivo .docx no está disponible o sin internet -->
   <div class="modal-backdrop" id="wordFallbackModal">
     <div class="modal-card">
       <h3>Archivo Word (.docx) Guardado</h3>
@@ -1688,13 +1827,13 @@
         Archivo guardado en Descargas. Adjúntalo con el ícono del clip en tu correo.
       </p>
       <div style="display:flex;flex-direction:column;gap:9px;">
-        <button type="button" id="btnFallbackDownloadDoc" style="padding:14px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+        <button type="button" id="btnFallbackDownloadDoc" style="min-height:46px;padding:12px;border-radius:12px;border:none;background:#1d4ed8;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
           Volver a descargar (.docx)
         </button>
-        <button type="button" id="btnFallbackMailto" style="padding:14px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
+        <button type="button" id="btnFallbackMailto" style="min-height:46px;padding:12px;border-radius:12px;border:none;background:#059669;color:#fff;font-weight:800;font-size:0.95rem;cursor:pointer;">
           Abrir App de Correo (mailto)
         </button>
-        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
+        <button type="button" class="btn-modal-cancel" id="btnFallbackClose" style="min-height:44px;padding:12px;border-radius:12px;border:none;font-weight:700;cursor:pointer;">
           Cerrar
         </button>
       </div>
@@ -1706,19 +1845,19 @@
     <div class="modal-card">
       <h3>Instalar "Reporte Campo"</h3>
       <p style="margin:0;color:#475569;font-size:0.88rem;">
-        Agrega esta aplicación a la pantalla de inicio de tu teléfono o tablet con su ícono de plano y lápiz:
+        Instala esta aplicación en tu teléfono Android o iPhone para abrirla como app independiente con su propio ícono:
       </p>
       <div class="install-steps">
         <div class="install-step">
           <span class="install-step-num">1</span>
           <div>
-            Toca el menú del navegador: los <strong>tres puntos (⋮)</strong> en Chrome/Android, o el ícono <strong>Compartir (□↑)</strong> en Safari/iPad/iPhone.
+            En <strong>Android (Chrome)</strong>: abre el menú <strong>(⋮)</strong> arriba a la derecha y selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a pantalla principal"</strong>.
           </div>
         </div>
         <div class="install-step">
           <span class="install-step-num">2</span>
           <div>
-            Elige <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong> y confirma.
+            En <strong>iPhone / iPad (Safari)</strong>: toca el ícono <strong>Compartir (□↑)</strong> y elige <strong>"Agregar a inicio"</strong>.
           </div>
         </div>
       </div>
@@ -1728,11 +1867,46 @@
     </div>
   </div>
 
+  <!-- Modal: Estado Offline PWA y Respaldo JSON -->
+  <div class="modal-backdrop" id="pwaOfflineModal">
+    <div class="modal-card">
+      <h3>Estado Offline y Respaldo</h3>
+      <div class="status-box">
+        <div><strong>Conexión actual:</strong> <span id="pwaNetStatusText">Verificando...</span></div>
+        <div><strong>Motor Offline (Service Worker):</strong> <span id="pwaSwStatusText">Verificando...</span></div>
+        <div><strong>Almacenamiento local:</strong> <span id="pwaStorageStatusText">IndexedDB Activo</span></div>
+      </div>
+
+      <div id="pwaSwDownloadRow" class="status-box hidden" style="background:#fffbeb;border-color:#fde68a;">
+        <div style="color:#92400e;font-weight:700;">
+          Para abrir la app en Android completamente sin internet desde la pantalla de inicio, sube el archivo <code>sw.js</code> en la misma carpeta que <code>index.html</code> en GitHub Pages:
+        </div>
+        <button type="button" id="btnDownloadSwFile" style="min-height:44px;border-radius:10px;border:none;background:#d97706;color:#fff;font-weight:800;font-size:0.88rem;cursor:pointer;">
+          Descargar sw.js para GitHub
+        </button>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button type="button" id="btnExportJson" style="min-height:46px;border-radius:12px;border:none;background:#0f172a;color:#fff;font-weight:800;font-size:0.92rem;cursor:pointer;">
+          Exportar Respaldo Completo (.json)
+        </button>
+        <label for="inputImportJson" style="min-height:46px;border-radius:12px;border:2px solid #cbd5e1;background:#f8fafc;color:#0f172a;font-weight:800;font-size:0.92rem;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0;">
+          Restaurar Respaldo (.json)
+        </label>
+        <input type="file" id="inputImportJson" accept=".json,application/json" class="file-input-accessible" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-modal-cancel" id="btnPwaOfflineClose">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast"></div>
 
   <script>
     /* ===================================================================== */
-    /* ESTADO Y PERSISTENCIA EN LOCALSTORAGE                                 */
+    /* CONSTANTES, ALMACENAMIENTO INDEXEDDB + MIGRACIÓN DESDE LOCALSTORAGE   */
     /* ===================================================================== */
     const KEYS = {
       EMAIL: 'field_report_target_email_v2',
@@ -1741,25 +1915,67 @@
       HISTORY: 'field_report_history_v2'
     };
 
+    const IDB_NAME = 'field_report_db_v1';
+    const IDB_STORE = 'kv';
+    let idbInstance = null;
+
+    function openIDB() {
+      return new Promise((resolve, reject) => {
+        if (idbInstance) return resolve(idbInstance);
+        if (!window.indexedDB) return reject(new Error('IndexedDB no disponible'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (e) => {
+          idbInstance = e.target.result;
+          resolve(idbInstance);
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(key) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readonly');
+        const req = tx.objectStore(IDB_STORE).get(key);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbSet(key, val) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const req = tx.objectStore(IDB_STORE).put(val, key);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
     let reportState = {
       id: 'rep_' + Date.now(),
       siteTitle: '',
       author: '',
       dateIso: getLocalISODate(new Date()),
       dateStr: formatFullDate(new Date()),
-      items: [] // { id, type: 'photo'|'note', timestamp, timeStr, system, reqs[], text, baseImage?, finalImage? }
+      items: []
     };
 
     let historyList = [];
 
-    // Estado del editor táctil limpio
     let editorState = {
       editingItemId: null,
       baseImgObj: null,
       strokes: [],
       currentStroke: null,
       isDrawing: false,
-      tool: 'pen',        // 'pen' | 'arrow' | 'circle' | 'rect'
+      tool: 'pen',
       color: '#ef4444',
       lineWidth: 8
     };
@@ -1768,6 +1984,196 @@
     let confirmCallback = null;
     let deferredInstallPrompt = null;
     let lastGeneratedDoc = null;
+    let swRegistrationState = 'Verificando...';
+    let swReadyOffline = false;
+
+    /* ===================================================================== */
+    /* SERVICE WORKER, ESTADO DE RED Y RESPALDO OFFLINE                      */
+    /* ===================================================================== */
+    const SW_SCRIPT_SOURCE = `const CACHE_NAME = 'reporte-campo-v2.0';
+const ASSETS = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(async () => (await caches.match('./index.html', { ignoreSearch: true })) || (await caches.match('./', { ignoreSearch: true })))
+    );
+    return;
+  }
+  event.respondWith(
+    caches.match(event.request, { ignoreSearch: true }).then((cached) => {
+      return cached || fetch(event.request).then((res) => {
+        if (res && res.status === 200 && res.type === 'basic') {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return res;
+      }).catch(() => caches.match('./index.html', { ignoreSearch: true }));
+    })
+  );
+});
+`;
+
+    (function setupOfflineAndSW() {
+      const pill = document.getElementById('btnNetStatusPill');
+      const pillLabel = document.getElementById('netStatusLabel');
+      const netText = document.getElementById('pwaNetStatusText');
+      const swText = document.getElementById('pwaSwStatusText');
+      const swDownloadRow = document.getElementById('pwaSwDownloadRow');
+
+      function refreshNetworkUI() {
+        const online = navigator.onLine;
+        pill.classList.toggle('offline', !online);
+        pillLabel.textContent = online ? 'En línea' : 'Sin internet';
+        netText.textContent = online ? 'En línea (con conexión)' : 'Sin internet (trabajando offline)';
+      }
+
+      window.addEventListener('online', () => {
+        refreshNetworkUI();
+        showToast('Conexión restaurada');
+      });
+      window.addEventListener('offline', () => {
+        refreshNetworkUI();
+        showToast('Modo sin internet: tus fotos y reportes siguen guardándose');
+      });
+      refreshNetworkUI();
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('./sw.js', { scope: './' })
+          .then((reg) => {
+            swReadyOffline = true;
+            swRegistrationState = reg.active ? 'Activo (100% listo sin internet)' : 'Instalado (recarga una vez para activar caché)';
+            swText.textContent = swRegistrationState;
+            swDownloadRow.classList.add('hidden');
+          })
+          .catch(() => {
+            swReadyOffline = false;
+            swRegistrationState = 'No detectado (falta subir sw.js junto a index.html)';
+            swText.textContent = swRegistrationState;
+            swDownloadRow.classList.remove('hidden');
+          });
+      } else {
+        swReadyOffline = false;
+        swRegistrationState = 'Requiere HTTPS (GitHub Pages) + archivo sw.js';
+        swText.textContent = swRegistrationState;
+        swDownloadRow.classList.remove('hidden');
+      }
+
+      if (navigator.storage && navigator.storage.persist) {
+        navigator.storage.persist().catch(() => {});
+      }
+
+      function openOfflineModal() {
+        refreshNetworkUI();
+        swText.textContent = swRegistrationState;
+        if (!swReadyOffline) swDownloadRow.classList.remove('hidden');
+        document.getElementById('pwaOfflineModal').classList.add('open');
+      }
+
+      pill.addEventListener('click', openOfflineModal);
+      document.getElementById('btnOpenOfflineModal').addEventListener('click', openOfflineModal);
+      document.getElementById('btnPwaOfflineClose').addEventListener('click', () => {
+        document.getElementById('pwaOfflineModal').classList.remove('open');
+      });
+
+      document.getElementById('btnDownloadSwFile').addEventListener('click', () => {
+        const blob = new Blob([SW_SCRIPT_SOURCE], { type: 'application/javascript' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'sw.js';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Archivo sw.js descargado. Súbelo junto a index.html en GitHub.');
+      });
+
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const payload = {
+          version: '2.0',
+          exportedAt: new Date().toISOString(),
+          email: localStorage.getItem(KEYS.EMAIL) || '',
+          author: localStorage.getItem(KEYS.AUTHOR) || '',
+          currentReport: reportState,
+          history: historyList
+        };
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Respaldo_Reporte_Campo_${getLocalISODate(new Date())}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Respaldo JSON exportado');
+      });
+
+      document.getElementById('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || (!parsed.currentReport && !Array.isArray(parsed.history))) {
+              showToast('Archivo de respaldo no válido');
+              return;
+            }
+            if (parsed.email) {
+              localStorage.setItem(KEYS.EMAIL, parsed.email);
+              document.getElementById('inputEmail').value = parsed.email;
+              document.getElementById('inputEmail').readOnly = true;
+              document.getElementById('btnToggleEditEmail').classList.remove('hidden');
+            }
+            if (parsed.author) {
+              localStorage.setItem(KEYS.AUTHOR, parsed.author);
+              document.getElementById('inputAuthor').value = parsed.author;
+            }
+            if (parsed.currentReport && Array.isArray(parsed.currentReport.items)) {
+              reportState = parsed.currentReport;
+              await saveReportToStorage();
+              document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
+              if (reportState.dateIso) document.getElementById('inputReportDate').value = reportState.dateIso;
+              renderTimeline();
+            }
+            if (Array.isArray(parsed.history)) {
+              historyList = parsed.history;
+              await saveHistoryToStorage();
+              renderHistory();
+            }
+            document.getElementById('pwaOfflineModal').classList.remove('open');
+            showToast('Respaldo restaurado correctamente');
+          } catch (err) {
+            showToast('No se pudo leer el archivo JSON');
+          }
+        };
+        reader.readAsText(file);
+      });
+    })();
 
     /* ===================================================================== */
     /* INSTALACIÓN PWA                                                       */
@@ -1820,7 +2226,7 @@
 
       if (!SpeechRecognition) {
         btn.addEventListener('click', () => {
-          showToast('Dictado por voz no soportado en este navegador');
+          showToast('Dictado web no soportado aquí; usa el micrófono de tu teclado');
         });
         return;
       }
@@ -1855,7 +2261,9 @@
         };
 
         recognition.onerror = (event) => {
-          if (event.error !== 'aborted') {
+          if (event.error === 'network') {
+            showToast('Sin internet: escribe o usa el dictado del teclado');
+          } else if (event.error !== 'aborted') {
             showToast('No se pudo reconocer voz. Verifica permisos de micrófono.');
           }
         };
@@ -1882,7 +2290,7 @@
       el.textContent = msg;
       el.classList.add('show');
       clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 2600);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2800);
     }
 
     function getLocalISODate(d = new Date()) {
@@ -1937,24 +2345,35 @@
       confirmCallback = null;
     });
 
-    function saveReportToStorage() {
+    async function saveReportToStorage() {
       try {
-        localStorage.setItem(KEYS.REPORT, JSON.stringify(reportState));
+        await idbSet(KEYS.REPORT, reportState);
         return true;
       } catch (err) {
-        showToast('Memoria llena: archiva o elimina fotos antiguas');
-        return false;
+        try {
+          localStorage.setItem(KEYS.REPORT, JSON.stringify(reportState));
+          return true;
+        } catch (lsErr) {
+          showToast('Espacio de almacenamiento insuficiente en el dispositivo');
+          return false;
+        }
       }
     }
 
-    function saveHistoryToStorage() {
+    async function saveHistoryToStorage() {
       try {
-        localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyList));
+        await idbSet(KEYS.HISTORY, historyList);
         updateHistoryBadge();
         return true;
       } catch (err) {
-        showToast('Almacenamiento lleno: elimina visitas antiguas del historial');
-        return false;
+        try {
+          localStorage.setItem(KEYS.HISTORY, JSON.stringify(historyList));
+          updateHistoryBadge();
+          return true;
+        } catch (lsErr) {
+          showToast('Almacenamiento lleno: elimina visitas antiguas o exporta un respaldo JSON');
+          return false;
+        }
       }
     }
 
@@ -1963,7 +2382,7 @@
       document.getElementById('historyTotalLabel').textContent = `${historyList.length} ${historyList.length === 1 ? 'visita' : 'visitas'}`;
     }
 
-    function loadInitialState() {
+    async function loadInitialState() {
       const savedEmail = localStorage.getItem(KEYS.EMAIL) || '';
       const emailInput = document.getElementById('inputEmail');
       const editBtn = document.getElementById('btnToggleEditEmail');
@@ -1977,28 +2396,60 @@
       const savedAuthor = localStorage.getItem(KEYS.AUTHOR) || '';
       reportState.author = savedAuthor;
 
-      const savedReport = localStorage.getItem(KEYS.REPORT);
-      if (savedReport) {
-        try {
-          const parsed = JSON.parse(savedReport);
-          if (parsed && Array.isArray(parsed.items)) {
-            reportState = parsed;
-          }
-        } catch (e) {}
+      let loadedReport = null;
+      let loadedHistory = null;
+
+      try {
+        loadedReport = await idbGet(KEYS.REPORT);
+        loadedHistory = await idbGet(KEYS.HISTORY);
+      } catch (e) {
+        document.getElementById('pwaStorageStatusText').textContent = 'LocalStorage (Modo Respaldo)';
+      }
+
+      if (!loadedReport) {
+        const lsReport = localStorage.getItem(KEYS.REPORT);
+        if (lsReport) {
+          try {
+            const parsed = JSON.parse(lsReport);
+            if (parsed && Array.isArray(parsed.items)) {
+              loadedReport = parsed;
+              try {
+                await idbSet(KEYS.REPORT, parsed);
+                localStorage.removeItem(KEYS.REPORT);
+              } catch (e) {}
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (!loadedHistory) {
+        const lsHist = localStorage.getItem(KEYS.HISTORY);
+        if (lsHist) {
+          try {
+            const parsedHist = JSON.parse(lsHist);
+            if (Array.isArray(parsedHist)) {
+              loadedHistory = parsedHist;
+              try {
+                await idbSet(KEYS.HISTORY, parsedHist);
+                localStorage.removeItem(KEYS.HISTORY);
+              } catch (e) {}
+            }
+          } catch (e) {}
+        }
+      }
+
+      if (loadedReport && Array.isArray(loadedReport.items)) {
+        reportState = loadedReport;
+      }
+
+      if (Array.isArray(loadedHistory)) {
+        historyList = loadedHistory;
       }
 
       if (!reportState.dateIso || !/^\d{4}-\d{2}-\d{2}$/.test(reportState.dateIso)) {
         reportState.dateIso = getLocalISODate(new Date());
       }
       reportState.dateStr = isoToDisplayDate(reportState.dateIso);
-
-      const savedHist = localStorage.getItem(KEYS.HISTORY);
-      if (savedHist) {
-        try {
-          const parsedHist = JSON.parse(savedHist);
-          if (Array.isArray(parsedHist)) historyList = parsedHist;
-        } catch (e) {}
-      }
 
       document.getElementById('inputReportDate').value = reportState.dateIso;
       document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
@@ -2085,14 +2536,14 @@
       openConfirmModal(
         'Iniciar nuevo reporte',
         'Se limpiarán las fotos y notas del reporte actual para iniciar uno nuevo (si deseas conservarlo primero, usa el botón "Guardar" en la barra inferior).',
-        () => {
-          resetCurrentReport();
+        async () => {
+          await resetCurrentReport();
           showToast('Nuevo reporte iniciado');
         }
       );
     });
 
-    function resetCurrentReport() {
+    async function resetCurrentReport() {
       const author = localStorage.getItem(KEYS.AUTHOR) || document.getElementById('inputAuthor').value.trim();
       const todayIso = getLocalISODate(new Date());
       reportState = {
@@ -2105,7 +2556,7 @@
       };
       document.getElementById('inputSiteTitle').value = '';
       document.getElementById('inputReportDate').value = todayIso;
-      saveReportToStorage();
+      await saveReportToStorage();
       renderTimeline();
     }
 
@@ -2169,7 +2620,7 @@
       noteModal.classList.remove('open');
     });
 
-    document.getElementById('btnNoteModalSave').addEventListener('click', () => {
+    document.getElementById('btnNoteModalSave').addEventListener('click', async () => {
       const text = noteModalTextarea.value.trim();
       const system = noteSystemSelect.value;
       const reqs = getSelectedReqs('noteReqChips');
@@ -2184,7 +2635,7 @@
           item.text = text;
           item.system = system;
           item.reqs = reqs;
-          saveReportToStorage();
+          await saveReportToStorage();
           renderTimeline();
           showToast('Registro actualizado');
         }
@@ -2203,7 +2654,7 @@
           reqs,
           text
         });
-        saveReportToStorage();
+        await saveReportToStorage();
         renderTimeline();
         showToast('Nota agregada al reporte');
       }
@@ -2234,7 +2685,6 @@
 
     function handleImageFileSelection(e) {
       const file = e.target && e.target.files ? e.target.files[0] : null;
-      // Limpiar inmediatamente el valor del input para permitir tomar múltiples fotos seguidas
       if (e.target) e.target.value = '';
       if (!file) return;
 
@@ -2494,7 +2944,7 @@
       context.fill();
     }
 
-    document.getElementById('btnEditorSave').addEventListener('click', () => {
+    document.getElementById('btnEditorSave').addEventListener('click', async () => {
       redrawCanvas();
       const finalMergedJpeg = drawCanvas.toDataURL('image/jpeg', 0.78);
       const caption = document.getElementById('photoCaptionInput').value.trim();
@@ -2530,7 +2980,7 @@
         });
       }
 
-      if (saveReportToStorage()) {
+      if (await saveReportToStorage()) {
         photoEditorModal.classList.remove('open');
         renderTimeline();
         showToast('Fotografía guardada en el reporte');
@@ -2555,7 +3005,7 @@
               <circle cx="8.5" cy="8.5" r="1.5"/>
               <polyline points="21 15 16 10 5 21"/>
             </svg>
-            <p>Aún no hay fotos ni notas en este reporte.<br>Toma fotos, ráyalas o dicta notas en orden cronológico.</p>
+            <p>Aún no hay fotos ni notas en este reporte.<br>Toma fotos, ráyalas o escribe notas incluso sin internet.</p>
           </div>
         `;
         return;
@@ -2622,9 +3072,9 @@
       openConfirmModal(
         'Eliminar registro',
         '¿Deseas eliminar este elemento del reporte?',
-        () => {
+        async () => {
           reportState.items = reportState.items.filter(x => x.id !== id);
-          saveReportToStorage();
+          await saveReportToStorage();
           renderTimeline();
           showToast('Registro eliminado');
         }
@@ -2634,7 +3084,7 @@
     /* ===================================================================== */
     /* HISTORIAL DE VISITAS GUARDADAS                                        */
     /* ===================================================================== */
-    document.getElementById('btnArchiveCurrent').addEventListener('click', () => {
+    document.getElementById('btnArchiveCurrent').addEventListener('click', async () => {
       if (reportState.items.length === 0) {
         showToast('Agrega al menos una foto o nota antes de guardar');
         return;
@@ -2650,7 +3100,7 @@
         historyList.unshift(snapshot);
       }
 
-      if (saveHistoryToStorage()) {
+      if (await saveHistoryToStorage()) {
         showToast('Visita guardada en el historial');
       }
     });
@@ -2700,7 +3150,7 @@
       }).join('');
     }
 
-    function loadHistoryReport(idx) {
+    async function loadHistoryReport(idx) {
       const rep = historyList[idx];
       if (!rep) return;
       reportState = JSON.parse(JSON.stringify(rep));
@@ -2711,7 +3161,7 @@
       document.getElementById('inputReportDate').value = reportState.dateIso;
       document.getElementById('inputSiteTitle').value = reportState.siteTitle || '';
       document.getElementById('inputAuthor').value = reportState.author || '';
-      saveReportToStorage();
+      await saveReportToStorage();
       renderTimeline();
       tabBtnCurrent.click();
       showToast('Visita cargada para edición');
@@ -2721,9 +3171,9 @@
       openConfirmModal(
         'Eliminar visita guardada',
         '¿Deseas borrar permanentemente esta visita del historial?',
-        () => {
+        async () => {
           historyList.splice(idx, 1);
-          saveHistoryToStorage();
+          await saveHistoryToStorage();
           renderHistory();
           showToast('Visita eliminada del historial');
         }
@@ -2737,7 +3187,7 @@
     }
 
     /* ===================================================================== */
-    /* CONSTRUCTOR NATIVO DE ARCHIVO .DOCX AUTÉNTICO (OPENXML ECMA-376)      */
+    /* CONSTRUCTOR NATIVO DE ARCHIVO .DOCX AUTÉNTICO (100% OFFLINE)          */
     /* ===================================================================== */
     const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
@@ -2891,7 +3341,6 @@
       let photoCount = 0;
       const bodyBlocks = [];
 
-      // Encabezado del documento
       bodyBlocks.push(`
         <w:tbl>
           <w:tblPr>
@@ -2957,7 +3406,6 @@
         ${buildDocxParagraphs('Desarrollo Cronológico de Hallazgos', { bold: true, color: '1E3A8A', size: 26 })}
       `);
 
-      // Bloques cronológicos de hallazgos
       rep.items.forEach((item, idx) => {
         const num = idx + 1;
         const isPhoto = item.type === 'photo';
@@ -3071,7 +3519,7 @@
 
       const contentTypesXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Default Extension="jpg" ContentType="image/jpeg"/>
   <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
@@ -3177,10 +3625,16 @@
         `Archivo adjunto: ${docData.filename}`
       ].filter(Boolean).join('\n');
 
-      // 1. Copiar silenciosamente el resumen al portapapeles para pegarlo con un toque si hace falta
       await copyTextSilently(summaryText);
 
-      // 2. Intentar compartir el archivo .docx mediante Web Share API sin text largo (evita bloqueo en Gmail Android)
+      if (!navigator.onLine) {
+        downloadWordBlob(docData);
+        document.getElementById('wordFallbackMessage').textContent =
+          `Sin conexión a internet: el archivo ${docData.filename} se guardó en Descargas de tu dispositivo. Cuando tengas señal, adjúntalo desde tu correo o WhatsApp.`;
+        document.getElementById('wordFallbackModal').classList.add('open');
+        return;
+      }
+
       const canShareFiles = typeof navigator.canShare === 'function' && navigator.canShare({ files: [docData.docxFile] });
       if (canShareFiles && typeof navigator.share === 'function') {
         try {
@@ -3191,7 +3645,6 @@
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          // Reintento enviando únicamente el arreglo de archivos
           try {
             await navigator.share({
               files: [docData.docxFile]
@@ -3203,7 +3656,6 @@
         }
       }
 
-      // 3. Respaldo en PC / WebView sin soporte de archivos compartidos: descarga + aviso + mailto prellenado
       downloadWordBlob(docData);
       document.getElementById('wordFallbackMessage').textContent =
         `Archivo ${docData.filename} guardado en Descargas. Adjúntalo con el ícono del clip en tu correo (resumen copiado al portapapeles).`;
@@ -3221,7 +3673,7 @@
       a.href = url;
       a.download = docData.filename;
       a.click();
-      URL.revokeObjectURL(url);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast(`Descargado: ${docData.filename}`);
     }
 
@@ -3256,3 +3708,4 @@
   </script>
 </body>
 </html>
+```

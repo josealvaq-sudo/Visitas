@@ -1,85 +1,56 @@
-# 📐 Reporte de Visita en Campo
 
-![PWA](https://img.shields.io/badge/PWA-Instalable-1d4ed8?style=for-the-badge&logo=pwa&logoColor=white)
-![Zero Dependencies](https://img.shields.io/badge/Dependencias-Cero%20(100%25%20Nativo)-059669?style=for-the-badge)
-![Export](https://img.shields.io/badge/Exportación-Word%20(.docx)-2563eb?style=for-the-badge&logo=microsoftword&logoColor=white)
-![Offline Ready](https://img.shields.io/badge/Almacenamiento-LocalStorage-0f172a?style=for-the-badge)
+## 3. Archivo de Documentación (`README.md`)
 
-[![Abrir Aplicación Web](https://img.shields.io/badge/🚀_ABRIR_APLICACIÓN_EN_VIVO-2563eb?style=for-the-badge)](https://josealvaq-sudo.github.io/Visitas/)
+```markdown
+# Reporte de Visita en Campo (PWA Offline)
 
-Aplicación web progresiva (**PWA**) de archivo único diseñada para realizar **levantamientos fotográficos y técnicos en campo** desde el teléfono, tablet o computadora, permitiendo anotar fotografías al instante, dictar observaciones por voz y generar un informe profesional en formato **Microsoft Word (`.docx`)** con un solo toque.
+Aplicación web progresiva (PWA) diseñada para levantamientos técnicos y visitas en campo desde teléfonos y tablets (**Android e iOS**), con soporte completo para trabajar **sin conexión a internet** y generar documentos nativos de **Microsoft Word (`.docx`)** directamente en el dispositivo.
 
----
+## Archivos del Repositorio
 
-## ✨ Características Principales
+- `index.html`: Aplicación completa autocontenida (interfaz, estilos, editor fotográfico, base de datos `IndexedDB`, respaldo JSON y generador de `.docx`).
+- `sw.js`: Service Worker para almacenar la app en caché y permitir abrirla en Android/iOS sin internet.
+- `README.md`: Documentación e instrucciones de instalación.
 
-* **📸 Captura y Editor Táctil Integrado:** Toma fotografías con la cámara o cárgalas desde la galería y dibuja sobre ellas (lápiz libre, flechas, círculos y cuadros) en 5 colores y 3 grosores distintos.
-* **🎙️ Dictado por Voz Nativo:** Añade descripciones a tus fotos o notas de texto usando el micrófono del dispositivo (*Web Speech API* en español).
-* **🏷️ Etiquetado Técnico Rápido:** Clasifica cada hallazgo por **Especialidad** (CCTV, Control de Acceso, Detección de Incendio, Intrusión, BMS/HVAC, Canalización/Eléctrico) y **Requerimientos** (*Punto nuevo*, *Reemplazo*, *Requiere ducto*, *Punto eléctrico*, *Altura > 3.5m*).
-* **📄 Generador Nativo de Word (`.docx`):** Construye un archivo OpenXML (ECMA-376) auténtico directamente en el navegador—sin servidores externos—con tabla de datos generales, fotografías incrustadas y secuencia cronológica.
-* **📲 Compartir Directo o Descarga:** Envía el `.docx` directamente por correo o WhatsApp mediante la *Web Share API* en móviles, o descárgalo con correo prellenado (`mailto:`) en PC.
-* **💾 Historial Local y Modo Offline:** Guarda automáticamente el progreso en `localStorage` y permite archivar múltiples visitas para consultarlas, editarlas o reexportarlas más tarde.
+## Características Principales
 
----
+- **Funcionamiento 100% Offline:** Toma fotografías, realiza anotaciones gráficas sobre ellas, redacta observaciones, guarda múltiples visitas y genera el archivo `.docx` aunque el teléfono esté en modo avión o en sitios sin cobertura.
+- **Almacenamiento Ampliado en `IndexedDB`:** Guarda gran cantidad de fotos y visitas en el historial sin chocar con el límite de 5 MB de `localStorage` (con migración automática de datos previos).
+- **Editor Táctil sobre Fotografía:** Lápiz, flecha, círculo y cuadro en 5 colores y 3 grosores, más etiquetas de especialidad (CCTV, Control de Acceso, Incendio, Intrusión, BMS/HVAC, Canalización) y chips de requerimientos.
+- **Generación Nativa de Word (`.docx`):** Construye el archivo OpenXML con todas las imágenes incrustadas en orden cronológico sin servidores externos.
+- **Respaldo Portátil (JSON):** Exporta e importa todas tus visitas y configuraciones en un archivo `.json`.
 
-## 🚀 Cómo Usar la Aplicación
+## Guía Rápida de Uso
 
-Accede directamente desde cualquier navegador en: **[https://josealvaq-sudo.github.io/Visitas/](https://josealvaq-sudo.github.io/Visitas/)**
+1. Sube `index.html` y `sw.js` juntos a tu repositorio de GitHub Pages.
+2. Abre la app **al menos una vez con internet** para que el Service Worker guarde la aplicación en caché (verifica en **Offline / Respaldo** que aparezca *"Activo (100% listo sin internet)"*).
+3. Completa fecha, correo destino, sitio/cliente y responsable.
+4. Usa **Tomar Foto**, **Galería** o **Nota Texto** para registrar hallazgos en orden cronológico.
+5. Pulsa **Guardar** en la barra inferior para archivar el recorrido en el **Historial**.
+6. Pulsa **Generar Word (.docx)**:
+   - **Con internet:** se abrirá la hoja de compartir de Android/iOS para enviarlo por Gmail, Outlook o WhatsApp.
+   - **Sin internet:** se guardará automáticamente en la carpeta **Descargas** de tu dispositivo para enviarlo al recuperar señal.
 
-### 1️⃣ Configuración Inicial del Reporte
-En el panel **Datos del Reporte**:
-1. Selecciona la **Fecha de la visita** (por defecto toma la fecha actual).
-2. Ingresa el **Correo Destino** (se guarda automáticamente para futuras visitas; usa el botón *Editar* si necesitas cambiarlo).
-3. Completa el **Título / Cliente / Sitio** y el **Responsable del levantamiento**.
+## Instalación en Dispositivos Móviles
 
----
+### Android (Google Chrome)
+1. Abre la URL de GitHub Pages en **Chrome**.
+2. Toca el botón **Instalar** en la barra superior (o el menú **⋮** de Chrome y selecciona **"Instalar aplicación"** / **"Agregar a la pantalla principal"**).
+3. Confirma y la app quedará instalada con su ícono de plano técnico, lista para abrirse sin internet.
 
-### 2️⃣ Captura de Evidencia en Campo
-Utiliza los tres botones principales para registrar hallazgos en orden cronológico:
+### iPhone / iPad (Safari)
+1. Abre la URL de GitHub Pages en **Safari**.
+2. Toca el botón **Compartir** (cuadro con flecha hacia arriba).
+3. Selecciona **"Agregar a inicio"** y pulsa **Agregar**.
 
-| Acción | Botón | Función |
-| :--- | :--- | :--- |
-| **Fotografía en vivo** | **Tomar Foto** | Abre la cámara trasera del dispositivo y lleva la captura directo al editor táctil. |
-| **Imagen existente** | **Galería** | Permite seleccionar planos o fotos guardadas en el dispositivo para anotarlas. |
-| **Observación escrita** | **Nota Texto** | Crea un registro cronológico sin imagen para apuntes generales o acuerdos en sitio. |
+## Historial de Versiones (Changelog)
 
----
-
-### 3️⃣ Anotación sobre Fotografías (Editor Táctil)
-Al capturar o importar una imagen, se abre el lienzo de edición a pantalla completa:
-
-1. **Dibuja sobre la foto:** Elige entre **Lápiz**, **Flecha**, **Círculo** o **Cuadro**, selecciona el color (`Rojo`, `Amarillo`, `Verde`, `Azul`, `Blanco`) y ajusta el grosor del trazo. Usa **Deshacer** o **Limpiar** si necesitas corregir.
-2. **Clasifica el punto:** Selecciona la **Especialidad** y marca los chips de **Requerimientos** aplicables.
-3. **Describe el hallazgo:** Escribe en el campo inferior o toca el ícono del **Micrófono 🎙️** para dictar la nota por voz.
-4. Toca **✓ Guardar Foto en Reporte** para añadirla a la secuencia.
-
-> 💡 **Tip:** En cualquier momento puedes volver a editar el texto, las etiquetas o volver a rayar una fotografía ya guardada desde su tarjeta en la **Secuencia del Reporte**.
-
----
-
-### 4️⃣ Generar y Enviar el Informe Word (`.docx`)
-Cuando finalices el recorrido, utiliza la barra inferior fija:
-
-* **Generar y Enviar Word (`.docx`):**
-  * **En Android / iOS:** Abre el menú nativo para compartir adjuntando el archivo `.docx` listo para enviar por Gmail, Outlook o WhatsApp, y copia automáticamente el resumen del reporte al portapapeles.
-  * **En PC / Navegadores de escritorio:** Descarga el archivo `.docx` en tu carpeta de *Descargas* y abre tu cliente de correo con el destinatario, asunto y resumen prellenados.
-* **Guardar:** Archiva la visita en la pestaña **Historial Guardado** para conservar un respaldo en el dispositivo.
-* **Nuevo (en cabecera):** Limpia el área de trabajo para comenzar una nueva inspección desde cero.
-
----
-
-## 📱 Instalación como App (PWA)
-
-Puedes instalar **Reporte Campo** en la pantalla de inicio de tu teléfono o tablet para usarla a pantalla completa y sin depender de conexión a internet:
-
-* **Android (Google Chrome / Brave):** Entra a [https://josealvaq-sudo.github.io/Visitas/](https://josealvaq-sudo.github.io/Visitas/) y toca el botón **Instalar App** en la esquina superior derecha, o abre el menú del navegador (`⋮`) → **Instalar aplicación**.
-* **iPhone / iPad (Safari):** Entra al enlace, toca el botón **Compartir** (`□↑`) → **Agregar a la pantalla principal**.
-
----
-
-## 🛠️ Arquitectura y Despliegue
-
-Al estar desarrollada en un **único archivo HTML autónomo** (con generación dinámica de íconos Canvas y manifiesto PWA integrado), no requiere compilación ni backend:
-
-1. Alojada directamente en **GitHub Pages** bajo HTTPS (requerido para habilitar la cámara, el micrófono y la instalación PWA).
-2. Toda la información y fotografías procesadas permanecen localmente en el dispositivo del usuario (`localStorage`).
+- **v2.0:**
+  - Soporte PWA offline completo mediante registro de `./sw.js` (con descarga de `sw.js` integrada como respaldo).
+  - Migración del almacenamiento principal e historial a `IndexedDB` con solicitud de persistencia y migración automática desde `localStorage`.
+  - Corrección de rutas absolutas (`start_url`, `scope`, `id`) e íconos `any` / `maskable` en el manifiesto dinámico para instalación WebAPK en Android Chrome.
+  - Indicador en vivo de red (`En línea` / `Sin internet`), descarga local automática de `.docx` offline y módulo de **Exportar / Restaurar respaldo (.json)**.
+  - Soporte de áreas seguras (`viewport-fit=cover`, `env(safe-area-inset-*)`) y prevención de zoom en inputs (`16px`).
+- **v1.0:**
+  - Versión inicial con captura fotográfica, editor táctil sobre Canvas, dictado por voz, historial en `localStorage` y generador nativo de `.docx`.
+```
