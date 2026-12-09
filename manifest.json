@@ -1,0 +1,12 @@
+{
+  "name": "Reporte de Visita en Campo",
+  "short_name": "Reporte Campo",
+  "description": "Levantamiento fotográfico en campo offline con anotaciones y generación de reportes Word (.docx).",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f172a",
+  "icons": []
+}
