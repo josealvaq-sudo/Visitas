@@ -1,5 +1,9 @@
-const CACHE_NAME = 'reporte-campo-v2.0';
-const ASSETS = ['./', './index.html'];
+const CACHE_NAME = 'reporte-campo-v2.2';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json'
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -19,29 +23,45 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((res) => {
           if (res && res.status === 200) {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put('./index.html', copy));
+            caches.open(CACHE_NAME).then((cache) => {
+              cache.put(self.registration.scope, copy.clone());
+              cache.put('./index.html', copy);
+            });
           }
           return res;
         })
-        .catch(async () => (await caches.match('./index.html', { ignoreSearch: true })) || (await caches.match('./', { ignoreSearch: true })))
+        .catch(async () => {
+          const cache = await caches.open(CACHE_NAME);
+          return (
+            (await cache.match(event.request, { ignoreSearch: true })) ||
+            (await cache.match(self.registration.scope)) ||
+            (await cache.match('./index.html')) ||
+            (await cache.match('./'))
+          );
+        })
     );
     return;
   }
+
   event.respondWith(
     caches.match(event.request, { ignoreSearch: true }).then((cached) => {
-      return cached || fetch(event.request).then((res) => {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return res;
-      }).catch(() => caches.match('./index.html', { ignoreSearch: true }));
+      return (
+        cached ||
+        fetch(event.request).then((res) => {
+          if (res && res.status === 200 && res.type === 'basic') {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return res;
+        })
+      );
     })
   );
 });
